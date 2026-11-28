@@ -343,4 +343,35 @@ SHA-256 المنشور:
     <string name="remote_code_short">الرمز %1$s</string>
     <string name="remote_enter_code">اكتب الرمز الظاهر على الهاتف.</string>
     <string name="remote_bad_code">رمز خاطئ. إذا تكرر، شغّل remote على الهاتف من جديد.</string>
+    <!-- Numbered commands (n 5) -->
+    <string name="tool_numbers">الأوامر المرقّمة</string>
+    <string name="num_title">الأوامر المرقّمة</string>
+    <string name="num_hint">المس رقماً ليعمل الأمر في الطرفية. اضغط مطولاً: تعديل أو نقل أو حذف. القائمة نفسها قائمة الأمر n.</string>
+    <string name="num_search">بحث (الاسم أو الأمر أو الرقم)</string>
+    <string name="num_add">إضافة</string>
+    <string name="num_more">المزيد</string>
+    <string name="num_run">تشغيل</string>
+    <string name="num_edit">تعديل</string>
+    <string name="num_move">نقل إلى رقم آخر</string>
+    <string name="num_move_note">إذا كان الرقم مستخدماً يتبادل الأمران مكانيهما.</string>
+    <string name="num_copy_cmd">نسخ الأمر</string>
+    <string name="num_reset_one">العودة إلى الافتراضي</string>
+    <string name="num_delete">حذف</string>
+    <string name="num_number">الرقم (1–9999)</string>
+    <string name="num_label">الاسم</string>
+    <string name="num_command">الأمر  ({?} يطرح سؤالاً)</string>
+    <string name="num_confirm">اسأل قبل التشغيل</string>
+    <string name="num_placeholder_hint">مثال: pkg install {?}  يسأل عن الحزمة. {?النص|الافتراضي} يحدد السؤال والإجابة الافتراضية.</string>
+    <string name="num_bad_number">استخدم رقماً من 1 إلى 9999.</string>
+    <string name="num_need_command">اكتب أمراً.</string>
+    <string name="num_taken">الرقم %1$d مستخدم بالفعل. اختر \"نقل\" للتبديل أو اكتب رقماً فارغاً.</string>
+    <string name="num_export">حفظ كملف JSON…</string>
+    <string name="num_export_copy">نسخ JSON</string>
+    <string name="num_import">تحميل ملف JSON…</string>
+    <string name="num_import_clip">تحميل JSON من الحافظة</string>
+    <string name="num_merge">إضافة إلى قائمتي</string>
+    <string name="num_replace">استبدال تغييراتي</string>
+    <string name="num_bad_file">هذا ليس ملف JSON للأرقام.</string>
+    <string name="num_reset_all">إعادة كل الأرقام إلى الافتراضي</string>
+    <string name="num_reset_note">تبقى تغييراتك في numbers.tsv.bak.</string>
 </resources>

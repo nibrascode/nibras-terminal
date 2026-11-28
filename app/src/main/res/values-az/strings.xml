@@ -4,7 +4,7 @@
     <string name="boot_extracting_n">%1$s qurulur… %2$d fayl</string>
     <string name="boot_failed">Qurulma alınmadı: %s. Android shell açılır.</string>
     <string name="motd">\u001b[1;33mNibras Terminal\u001b[0m · %1$s · %2$s\n\nPaketlər:  install &lt;paket&gt;  (video, download, pdf, apk, python…)  ·  pkg install &lt;ad&gt;\nMenyu:     nibras  ·  soldakı menyuda Mağaza\nİşlər:     video merge a.mp4 b.mp4 · download &lt;url&gt; · pdf merge · image resize · ocr\nKömək:     ask \"necə …\"  ·  explain &lt;əmr&gt;  ·  learn  ·  nibras-help\nTelefon:   nibras-clipboard-get, nibras-battery-status, nibras-toast …  ·  yaddaş: nibras-setup-storage\nDemo:      pkg install nibras-show -y &amp;&amp; nibras-show\nDil:       lang\n</string>
-    <string name="shell_help" formatted="false">Nibras Terminal əmrləri\n\n  install [paket]                 paketlər: video audio image pdf download web git python node dev apk\n                                  backup net ocr share webterm desktop llm quran prayer games learn …\n  nibras                          bütün alətlərin menyusu\n  video · audio · image · pdf     birləşdir, kəs, çevir, sıx\n  download &lt;url&gt;                  video/musiqi (yt-dlp), fayllar (aria2)\n  web · share · webterm · qr      veb server, WebDAV/FTP/DLNA, kompüter brauzerində terminal, QR\n  ask · explain · fix · recipes   lazımi əmri tap, izah et, səhvi düzəlt\n  trash · snapshot · backup       təhlükəsiz silmə, mühiti saxla/qaytar, ehtiyat nüsxə\n  notes · vault · clip · record   qeydlər, şifrəli seyf, bufer tarixçəsi, sessiyanı yazmaq\n  cron · plugin · hs · sysinfo    vaxtlı tapşırıqlar, öz əmrlərin, tarixçədə axtarış, sistem\n  llm · quran · prayer · games · learn\n  pkg install|remove|search|update|upgrade &lt;paket&gt;\n  pkg install nibras-show -y &amp;&amp; nibras-show   colorful Nibras demo (offline)\n  nibras-shell bash|zsh|fish      shell seçimi  ·  nibras-sshd [port]  SSH server (8022)\n  nibras-desktop · nibras-adb · nibras-rish · nibras-apk\n  nibras-edit &lt;fayl&gt; · nibras-files · nibras-hosts · nibras-dialog · nibras-job-scheduler\n  nibras-* telefon: bufer, toast, bildiriş, batareya, fənər, kamera, yer, sensor, səs, divar kağızı …\n  ~/.shortcuts/ vidcet · ~/.nibras/boot/ açılışda · ~/.nibras/plugins/ öz əmrlərin\n\nDüymələr: Səs-aşağı = Ctrl · Səs-yuxarı + W/A/S/D = oxlar, E = Esc, T = Tab, Q = əlavə düymələr\nKlaviatura: Ctrl+Alt+C yeni sessiya · Ctrl+Alt+N/P növbəti/əvvəlki · Ctrl+Alt+V yapışdır</string>
+    <string name="shell_help" formatted="false">Nibras Terminal əmrləri\n\n  install [paket]                 paketlər: video audio image pdf download web git python node dev apk\n                                  backup net ocr share webterm desktop llm quran prayer games learn …\n  nibras                          bütün alətlərin menyusu\n  n · n 5 · 5                    nömrəli əmrlər: n siyahı, n 5 və ya 5 işə salır, n help dəyişir\n  video · audio · image · pdf     birləşdir, kəs, çevir, sıx\n  download &lt;url&gt;                  video/musiqi (yt-dlp), fayllar (aria2)\n  web · share · webterm · qr      veb server, WebDAV/FTP/DLNA, kompüter brauzerində terminal, QR\n  ask · explain · fix · recipes   lazımi əmri tap, izah et, səhvi düzəlt\n  trash · snapshot · backup       təhlükəsiz silmə, mühiti saxla/qaytar, ehtiyat nüsxə\n  notes · vault · clip · record   qeydlər, şifrəli seyf, bufer tarixçəsi, sessiyanı yazmaq\n  cron · plugin · hs · sysinfo    vaxtlı tapşırıqlar, öz əmrlərin, tarixçədə axtarış, sistem\n  llm · quran · prayer · games · learn\n  pkg install|remove|search|update|upgrade &lt;paket&gt;\n  pkg install nibras-show -y &amp;&amp; nibras-show   colorful Nibras demo (offline)\n  nibras-shell bash|zsh|fish      shell seçimi  ·  nibras-sshd [port]  SSH server (8022)\n  nibras-desktop · nibras-adb · nibras-rish · nibras-apk\n  nibras-edit &lt;fayl&gt; · nibras-files · nibras-hosts · nibras-dialog · nibras-job-scheduler\n  nibras-* telefon: bufer, toast, bildiriş, batareya, fənər, kamera, yer, sensor, səs, divar kağızı …\n  ~/.shortcuts/ vidcet · ~/.nibras/boot/ açılışda · ~/.nibras/plugins/ öz əmrlərin\n\nDüymələr: Səs-aşağı = Ctrl · Səs-yuxarı + W/A/S/D = oxlar, E = Esc, T = Tab, Q = əlavə düymələr\nKlaviatura: Ctrl+Alt+C yeni sessiya · Ctrl+Alt+N/P növbəti/əvvəlki · Ctrl+Alt+V yapışdır</string>
     <string name="drawer_sessions">Sessiyalar</string>
     <string name="new_session">Yeni sessiya</string>
     <string name="new_session_in">Yeni sessiya: mühit seç</string>
@@ -344,4 +344,35 @@ Heç nə quraşdırılmadı.</string>
     <string name="remote_code_short">Kod %1$s</string>
     <string name="remote_enter_code">Telefonda görünən kodu yaz.</string>
     <string name="remote_bad_code">Kod səhvdir. Davam edərsə, telefonda remote-u yenidən işlət.</string>
+    <!-- Numbered commands (n 5) -->
+    <string name="tool_numbers">Nömrəli əmrlər</string>
+    <string name="num_title">Nömrəli əmrlər</string>
+    <string name="num_hint">Nömrəyə toxunun, əmr terminalda işləsin. Uzun basın: dəyiş, köçür və ya sil. Siyahı n əmri ilə eynidir.</string>
+    <string name="num_search">Axtar (ad, əmr və ya nömrə)</string>
+    <string name="num_add">Əlavə et</string>
+    <string name="num_more">Daha çox</string>
+    <string name="num_run">İşə sal</string>
+    <string name="num_edit">Dəyiş</string>
+    <string name="num_move">Başqa nömrəyə köçür</string>
+    <string name="num_move_note">Nömrə doludursa, iki əmr yerini dəyişir.</string>
+    <string name="num_copy_cmd">Əmri kopyala</string>
+    <string name="num_reset_one">İlkin hala qaytar</string>
+    <string name="num_delete">Sil</string>
+    <string name="num_number">Nömrə (1–9999)</string>
+    <string name="num_label">Ad</string>
+    <string name="num_command">Əmr  ({?} sual verir)</string>
+    <string name="num_confirm">İşə salmazdan əvvəl soruş</string>
+    <string name="num_placeholder_hint">Nümunə: pkg install {?}  hansı paketi soruşur. {?Mətn|ilkin} sualı və ilkin cavabı təyin edir.</string>
+    <string name="num_bad_number">1-dən 9999-a qədər nömrə yazın.</string>
+    <string name="num_need_command">Əmr yazın.</string>
+    <string name="num_taken">%1$d nömrəsi artıq istifadə olunur. Yerini dəyişmək üçün \"Köçür\" seçin və ya boş nömrə yazın.</string>
+    <string name="num_export">JSON fayl kimi saxla…</string>
+    <string name="num_export_copy">JSON kopyala</string>
+    <string name="num_import">JSON fayl yüklə…</string>
+    <string name="num_import_clip">Buferdən JSON yüklə</string>
+    <string name="num_merge">Siyahıma əlavə et</string>
+    <string name="num_replace">Dəyişikliklərimi əvəz et</string>
+    <string name="num_bad_file">Bu, nömrə JSON faylı deyil.</string>
+    <string name="num_reset_all">Bütün nömrələri ilkin hala qaytar</string>
+    <string name="num_reset_note">Dəyişikliklər numbers.tsv.bak faylında qalır.</string>
 </resources>

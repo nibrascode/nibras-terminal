@@ -29,3 +29,14 @@ nibras-show() {
   fi
 }
 
+
+# Numbered commands (n 5, n 2 vim). Runs in this shell so cd works.
+n() {
+  case "${1:-}" in
+    ''|*[!0-9]*) sh "$NB/nibras-num" "$@"; return $? ;;
+  esac
+  __nl=$(sh "$NB/nibras-num" --line "$@") || return $?
+  [ -n "$__nl" ] || return 0
+  printf '\033[2m→ %s\033[0m\n' "$__nl"
+  eval "$__nl"
+}

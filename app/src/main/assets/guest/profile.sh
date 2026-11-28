@@ -71,8 +71,18 @@ __nibras_suggest_pkg() {
   fi
   return 1
 }
-command_not_found_handle() { __nibras_native "$@" && return 0; nibras-phrase --try "$*" && return 0; nibras-kit guess "$@" 2>/dev/null && return 0; __nibras_suggest_pkg "$@" && return 127; nibras-kit fix "$1"; return 127; }
-command_not_found_handler() { __nibras_native "$@" && return 0; nibras-phrase --try "$*" && return 0; nibras-kit guess "$@" 2>/dev/null && return 0; __nibras_suggest_pkg "$@" && return 127; nibras-kit fix "$1"; return 127; }
+# Numbered commands: n 5, n 2 vim, or just 5. The command runs in this shell (so cd works). Edit the list with: n help
+n() {
+  case "${1:-}" in
+    ''|*[!0-9]*) nibras-num "$@"; return $? ;;
+  esac
+  __nl=$(nibras-num --line "$@") || return $?
+  [ -n "$__nl" ] || return 0
+  [ -t 1 ] && printf '\033[2m→ %s\033[0m\n' "$__nl"
+  eval "$__nl"
+}
+command_not_found_handle() { case "${1:-}" in ''|*[!0-9]*) ;; *) n "$@"; return $? ;; esac; __nibras_native "$@" && return 0; nibras-phrase --try "$*" && return 0; nibras-kit guess "$@" 2>/dev/null && return 0; __nibras_suggest_pkg "$@" && return 127; nibras-kit fix "$1"; return 127; }
+command_not_found_handler() { case "${1:-}" in ''|*[!0-9]*) ;; *) n "$@"; return $? ;; esac; __nibras_native "$@" && return 0; nibras-phrase --try "$*" && return 0; nibras-kit guess "$@" 2>/dev/null && return 0; __nibras_suggest_pkg "$@" && return 127; nibras-kit fix "$1"; return 127; }
 # Git asks the phone, not the terminal. The password stays in the phone keystore.
 export GIT_ASKPASS="${GIT_ASKPASS:-/usr/local/bin/nibras-git-ask}"
 # help: Nibras command list plus the command names in your language (overrides the shell builtin).

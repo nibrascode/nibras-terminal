@@ -155,6 +155,13 @@ object Rootfs {
         exe(f("usr/local/bin/nibras-sshd"), guest(context, "nibras-sshd"))
         exe(f("usr/local/bin/nibras-shell"), guest(context, "nibras-shell"))
         writeReplacing(f("usr/local/share/nibras/msg.sh"), guest(context, "nibras-msg.sh"))
+        // Numbered commands (n 5): the script, the default table, and the short names n / num (last on PATH).
+        exe(f("usr/local/bin/nibras-num"), guest(context, "nibras-num"))
+        writeReplacing(f("usr/local/share/nibras/numbers-default.tsv"), guest(context, "numbers-default.tsv"))
+        for (short in listOf("n", "num")) runCatching {
+            val dir = f("usr/local/lib/nibras/short").apply { mkdirs() }
+            val link = File(dir, short).toPath(); Files.deleteIfExists(link); Files.createSymbolicLink(link, Paths.get("/usr/local/bin/nibras-num"))
+        }
         // Messages of nibras-* commands in every built-in language (English is the fallback).
         runCatching {
             val dir = f("usr/local/share/nibras/i18n").apply { mkdirs() }
@@ -317,6 +324,8 @@ object Rootfs {
         runCatching { exe(File(bin, "nibras-rish"), guest(context, "nibras-rish")) }
         runCatching { exe(File(bin, "pkg"), guest(context, "pkg")) }
         runCatching { exe(File(bin, "nibras-banner"), guest(context, "nibras-banner")) }
+        runCatching { exe(File(bin, "nibras-num"), guest(context, "nibras-num")) }
+        runCatching { writeReplacing(File(home, ".nibras/numbers-default.tsv").apply { parentFile?.mkdirs() }, guest(context, "numbers-default.tsv")) }
         // Bundled packs stay off PATH until `pkg install <name>` copies them to ~/bin.
         runCatching {
             val packs = File(home, ".nibras/packs").apply { mkdirs() }

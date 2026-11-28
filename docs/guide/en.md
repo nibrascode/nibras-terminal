@@ -203,6 +203,132 @@ Arabic, Persian and Urdu screens are laid out from right to left. To show shaped
 - `learn` starts interactive lessons: you type real commands and they are checked automatically.
 - Home-screen widgets run your favorite commands with one tap and show server status and prayer times.
 
+<!-- NUMBERS:BEGIN -->
+### 🔢 Numbered commands: `n 5`
+
+Every main command has a number. Type `n 5`, or just `5` and Enter, and the command for number 5 runs. `n` alone shows the list. The list is yours: you can change any number, add your own, delete, reorder, reset and share it.
+
+```sh
+n                 # show the whole list
+n 2 vim           # number 2 is "pkg install ...": runs  pkg install vim
+5                 # a bare number works too
+n set 5 'pkg list-installed | sort'      # change what 5 does
+n add -l "Short status" 'git status -sb'  # new number (next free one)
+n add 100 'htop'                         # new command at number 100
+n label 100 "Monitor"                    # rename it
+n mv 100 1                               # move to number 1 (swaps if 1 is taken)
+n del 100                                # delete
+n reset 5   /   n reset                  # default for one number / for everything
+n export my-numbers.json                 # save to a JSON file
+n import my-numbers.json                 # load (add --replace to wipe the old list first)
+```
+
+In the app: drawer → **123** opens the same list. Tap a number to run it, long press to edit, delete or move it.
+
+- ⚠️ means the command asks "Run? [y/N]" first (delete, uninstall, push, exit).
+- `{?}` in a command is a question: `pkg install {?}` asks "Install a package:" and puts your answer in. `n 2 vim` answers it for you. `{?Text|default}` sets the question and the default answer.
+- Extra words after the number go to the command: `n 6 /sdcard` runs `ls -la /sdcard`.
+- Labels follow the app language; a label you write stays as you wrote it.
+- Your list is the file `~/.nibras/numbers.tsv` (`n path`). Only your changes are saved there, so new default commands in later versions simply appear and your changes are never overwritten.
+- Number names in the terminal: plain `1`, `2`, `12` work in bash and zsh. In the Android shell use `n 12`.
+
+#### Default numbers
+
+**Packages**
+
+| Number | Command | What it does |
+| ---: | --- | --- |
+| **1** | `pkg update && pkg upgrade` | Update all packages |
+| **2** | `pkg install {?}` | Install a package |
+| **3** | `pkg search {?}` | Search for a package |
+| **4** | `pkg uninstall {?}` | Remove a package ⚠️ |
+| **5** | `pkg list-installed` | List installed packages |
+
+**Files and folders**
+
+| Number | Command | What it does |
+| ---: | --- | --- |
+| **6** | `ls -la` | List files (with details) |
+| **7** | `pwd` | Show the current folder |
+| **8** | `cd {?\|~}` | Go to a folder (empty = home) |
+| **9** | `mkdir -p {?}` | Create a folder |
+| **10** | `touch {?}` | Create an empty file |
+| **11** | `cp -r {?From} {?To}` | Copy a file or folder |
+| **12** | `mv {?From} {?To}` | Move or rename |
+| **13** | `rm -ri {?}` | Delete a file or folder ⚠️ |
+| **14** | `cat {?}` | Show a file |
+| **15** | `edit {?}` | Edit in the Nibras editor |
+| **16** | `nibras-need nano && nano {?}` | Edit with nano |
+| **17** | `find . -iname {?}` | Find files by name (e.g. *.txt) |
+| **18** | `grep -rn {?} .` | Search text inside files |
+| **19** | `du -sh ./* 2>/dev/null \| sort -h \| tail -20` | Biggest items here |
+| **20** | `df -h` | Free disk space |
+
+**System**
+
+| Number | Command | What it does |
+| ---: | --- | --- |
+| **21** | `clear` | Clear the screen |
+| **22** | `ps` | Running processes |
+| **23** | `top` | Live process monitor |
+| **24** | `free -m` | Memory use |
+| **25** | `uname -a` | System information |
+| **26** | `date` | Date and time |
+| **27** | `hist` | Command history |
+| **28** | `nibras-info` | Phone information |
+| **29** | `nibras-battery-status` | Battery status |
+| **30** | `nibras-setup-storage` | Allow phone storage (/sdcard) |
+
+**Network and SSH**
+
+| Number | Command | What it does |
+| ---: | --- | --- |
+| **31** | `ping -c 4 {?}` | Ping a host |
+| **32** | `curl -sI {?}` | Check a web address |
+| **33** | `ip addr` | Network addresses |
+| **34** | `nibras-wifi-connectioninfo` | Wi-Fi details |
+| **35** | `hosts` | Saved SSH hosts (app screen) |
+| **36** | `nibras-need ssh && ssh {?user@host}` | Connect with SSH |
+| **37** | `nibras-need sftp && sftp {?user@host}` | Open SFTP |
+| **38** | `nibras-sshd` | Start the SSH server |
+| **39** | `download {?URL}` | Download a link or video |
+
+**Git**
+
+| Number | Command | What it does |
+| ---: | --- | --- |
+| **40** | `git status` | Git status |
+| **41** | `git pull` | Git pull |
+| **42** | `clone {?}` | Clone a repository |
+| **43** | `git log --oneline -15` | Last 15 commits |
+| **44** | `git diff` | Show changes |
+| **45** | `git add -A && git commit -m {?}` | Commit all changes |
+| **46** | `git push` | Git push (upload) ⚠️ |
+
+**Code**
+
+| Number | Command | What it does |
+| ---: | --- | --- |
+| **47** | `nibras-need python3 && python3` | Python prompt |
+| **48** | `nibras-need node && node` | Node.js prompt |
+| **49** | `run {?}` | Run a code file (30+ languages) |
+
+**Nibras**
+
+| Number | Command | What it does |
+| ---: | --- | --- |
+| **50** | `nibras` | Menu of all Nibras tools |
+| **51** | `files` | File manager (app screen) |
+| **52** | `learn` | Interactive lessons |
+| **53** | `customize` | Look and feel menu |
+| **54** | `lang` | Change the language |
+| **55** | `backup drive` | Encrypted backup to Drive |
+| **56** | `install` | All installable packs |
+| **57** | `help` | Help: command list |
+| **58** | `exit` | Close this session ⚠️ |
+
+<!-- NUMBERS:END -->
+
 ## 15. Permissions
 
 Nibras Terminal asks for a permission only when a command needs it. Camera, microphone, location, contacts and SMS commands ask the first time you use them. "Install unknown apps" is needed to install APK files you build. "Alarms & reminders" is needed for prayer reminders. Notification access, "Modify system settings" and wireless debugging pairing (`nibras-adb pair`) are optional and are used only by the commands that mention them. Without root, Windows file sharing uses port 4445 instead of 445, and FUSE-based tools such as `sshfs` are not available.

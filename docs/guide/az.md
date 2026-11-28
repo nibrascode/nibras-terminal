@@ -234,6 +234,132 @@ Nibras əmrlərini Azərbaycan dilində də yaza bilərsiniz. İngiliscə adlar 
 - `learn` interaktiv dərsləri başladır: əsl əmrləri yazırsınız və onlar avtomatik yoxlanılır.
 - Ana ekran vidjetləri sevdiyiniz əmrləri bir toxunuşla işə salır, serverlərin vəziyyətini və namaz vaxtlarını göstərir.
 
+<!-- NUMBERS:BEGIN -->
+### 🔢 Nömrəli əmrlər: `n 5`
+
+Hər əsas əmrin öz nömrəsi var. `n 5` yazın və ya sadəcə `5` yazıb Enter basın, 5 nömrəli əmr işləyir. Yalnız `n` yazsanız, siyahı görünür. Siyahı sizindir: istənilən nömrəni dəyişə, öz əmrinizi əlavə edə, silə, yerini dəyişə, sıfırlaya və paylaşa bilərsiniz.
+
+```sh
+n                 # bütün siyahı
+n 2 vim           # 2 nömrə "pkg install ..." əmridir: pkg install vim işləyir
+5                 # sadəcə nömrə də işləyir
+n set 5 'pkg list-installed | sort'      # 5-in nə etdiyini dəyiş
+n add -l "Qısa status" 'git status -sb'   # yeni nömrə (ilk boş nömrə)
+n add 100 'htop'                         # 100 nömrəyə yeni əmr
+n label 100 "Monitor"                    # adını dəyiş
+n mv 100 1                               # 1-ci nömrəyə köçür (1 doludursa yerini dəyişir)
+n del 100                                # sil
+n reset 5   /   n reset                  # bir nömrəni / hamısını ilkin hala qaytar
+n export my-numbers.json                 # JSON fayla saxla
+n import my-numbers.json                 # yüklə (əvvəlcə köhnə siyahını silmək üçün --replace)
+```
+
+Tətbiqdə: yan menyu → **123** eyni siyahını açır. Nömrəyə toxunsanız işləyir, uzun basanda dəyişmək, silmək və ya yerini dəyişmək olur.
+
+- ⚠️ işarəsi olan əmr əvvəlcə "Run? [y/N]" soruşur (silmək, paket çıxarmaq, push, exit).
+- Əmrdəki `{?}` sualdır: `pkg install {?}` "Paket quraşdır:" soruşur və cavabınızı əmrə yazır. `n 2 vim` cavabı özü verir. `{?Mətn|ilkin}` sualı və ilkin cavabı təyin edir.
+- Nömrədən sonrakı sözlər əmrə gedir: `n 6 /sdcard` əmri `ls -la /sdcard` kimi işləyir.
+- Adlar tətbiq dilinə uyğun gəlir; özünüzün yazdığı ad olduğu kimi qalır.
+- Siyahınız `~/.nibras/numbers.tsv` faylıdır (`n path`). Faylda yalnız sizin dəyişikliklər saxlanır, ona görə sonrakı versiyalarda yeni ilkin əmrlər sadəcə əlavə olunur və sizin dəyişikliklərin üstündən yazılmır.
+- Sadəcə `1`, `2`, `12` yazmaq bash və zsh-də işləyir. Android shell-də `n 12` yazın.
+
+#### İlkin nömrələr
+
+**Paketlər**
+
+| Nömrə | Əmr | Nə edir |
+| ---: | --- | --- |
+| **1** | `pkg update && pkg upgrade` | Bütün paketləri yenilə |
+| **2** | `pkg install {?}` | Paket quraşdır |
+| **3** | `pkg search {?}` | Paket axtar |
+| **4** | `pkg uninstall {?}` | Paketi sil ⚠️ |
+| **5** | `pkg list-installed` | Quraşdırılmış paketlər |
+
+**Fayllar və qovluqlar**
+
+| Nömrə | Əmr | Nə edir |
+| ---: | --- | --- |
+| **6** | `ls -la` | Faylları göstər (ətraflı) |
+| **7** | `pwd` | Hazırkı qovluğu göstər |
+| **8** | `cd {?\|~}` | Qovluğa keç (boş = ev) |
+| **9** | `mkdir -p {?}` | Qovluq yarat |
+| **10** | `touch {?}` | Boş fayl yarat |
+| **11** | `cp -r {?From} {?To}` | Fayl/qovluq kopyala |
+| **12** | `mv {?From} {?To}` | Köçür və ya adını dəyiş |
+| **13** | `rm -ri {?}` | Fayl/qovluq sil ⚠️ |
+| **14** | `cat {?}` | Faylı göstər |
+| **15** | `edit {?}` | Nibras redaktorunda aç |
+| **16** | `nibras-need nano && nano {?}` | nano ilə redaktə et |
+| **17** | `find . -iname {?}` | Ada görə fayl tap (məs. *.txt) |
+| **18** | `grep -rn {?} .` | Fayllarda mətn axtar |
+| **19** | `du -sh ./* 2>/dev/null \| sort -h \| tail -20` | Ən böyük fayl və qovluqlar |
+| **20** | `df -h` | Boş yaddaş |
+
+**Sistem**
+
+| Nömrə | Əmr | Nə edir |
+| ---: | --- | --- |
+| **21** | `clear` | Ekranı təmizlə |
+| **22** | `ps` | İşləyən proseslər |
+| **23** | `top` | Canlı proses monitoru |
+| **24** | `free -m` | Yaddaş istifadəsi |
+| **25** | `uname -a` | Sistem məlumatı |
+| **26** | `date` | Tarix və saat |
+| **27** | `hist` | Əmr tarixçəsi |
+| **28** | `nibras-info` | Telefon məlumatı |
+| **29** | `nibras-battery-status` | Batareya vəziyyəti |
+| **30** | `nibras-setup-storage` | Telefon yaddaşına icazə (/sdcard) |
+
+**Şəbəkə və SSH**
+
+| Nömrə | Əmr | Nə edir |
+| ---: | --- | --- |
+| **31** | `ping -c 4 {?}` | Hostu ping et |
+| **32** | `curl -sI {?}` | Veb ünvanı yoxla |
+| **33** | `ip addr` | Şəbəkə ünvanları |
+| **34** | `nibras-wifi-connectioninfo` | Wi-Fi məlumatı |
+| **35** | `hosts` | Saxlanmış SSH hostları |
+| **36** | `nibras-need ssh && ssh {?user@host}` | SSH ilə qoşul |
+| **37** | `nibras-need sftp && sftp {?user@host}` | SFTP aç |
+| **38** | `nibras-sshd` | SSH serveri işə sal |
+| **39** | `download {?URL}` | Link və ya video yüklə |
+
+**Git**
+
+| Nömrə | Əmr | Nə edir |
+| ---: | --- | --- |
+| **40** | `git status` | Git vəziyyəti |
+| **41** | `git pull` | Git pull (yenilə) |
+| **42** | `clone {?}` | Repozitoriyanı klonla |
+| **43** | `git log --oneline -15` | Son 15 commit |
+| **44** | `git diff` | Dəyişiklikləri göstər |
+| **45** | `git add -A && git commit -m {?}` | Hamısını commit et |
+| **46** | `git push` | Git push (göndər) ⚠️ |
+
+**Kod**
+
+| Nömrə | Əmr | Nə edir |
+| ---: | --- | --- |
+| **47** | `nibras-need python3 && python3` | Python konsolu |
+| **48** | `nibras-need node && node` | Node.js konsolu |
+| **49** | `run {?}` | Kod faylını işə sal (30+ dil) |
+
+**Nibras**
+
+| Nömrə | Əmr | Nə edir |
+| ---: | --- | --- |
+| **50** | `nibras` | Bütün Nibras alətlərinin menyusu |
+| **51** | `files` | Fayl meneceri |
+| **52** | `learn` | İnteraktiv dərslər |
+| **53** | `customize` | Görünüş menyusu |
+| **54** | `lang` | Dili dəyiş |
+| **55** | `backup drive` | Şifrəli ehtiyat nüsxə (Drive) |
+| **56** | `install` | Quraşdırıla bilən paketlər |
+| **57** | `help` | Kömək: əmr siyahısı |
+| **58** | `exit` | Bu sessiyanı bağla ⚠️ |
+
+<!-- NUMBERS:END -->
+
 ## 15. İcazələr
 
 Nibras Terminal icazəni yalnız əmrə lazım olanda istəyir. Kamera, mikrofon, məkan, kontaktlar və SMS əmrləri ilk istifadədə icazə soruşur. Yığdığınız APK fayllarını quraşdırmaq üçün "Naməlum tətbiqləri quraşdırmaq" icazəsi lazımdır. Namaz xatırlatmaları üçün "Zəngli saatlar və xatırlatmalar" icazəsi lazımdır. Bildirişlərə giriş, "Sistem ayarlarını dəyişmək" və simsiz sazlama ilə cütləşdirmə (`nibras-adb pair`) könüllüdür və yalnız onları tələb edən əmrlər tərəfindən istifadə olunur. Root olmadan Windows fayl paylaşımı 445 əvəzinə 4445 portundan istifadə edir, `sshfs` kimi FUSE tələb edən alətlər isə işləmir.

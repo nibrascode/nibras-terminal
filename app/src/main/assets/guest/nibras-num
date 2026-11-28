@@ -1,0 +1,443 @@
+#!/bin/sh
+# nibras-num (short name: n): numbered commands.  n · n 5 · n 2 vim · n set/add/del/mv/label/reset/export/import · n help
+# Plain POSIX sh (works in busybox ash, dash, bash and the Android shell). No awk.
+# Default table: numbers-default.tsv (shipped). Your changes only: ~/.nibras/numbers.tsv (override: NIBRAS_NUM_FILE).
+TAB='	'
+HOME=${HOME:-/root}
+UF=${NIBRAS_NUM_FILE:-$HOME/.nibras/numbers.tsv}
+DEF=${NIBRAS_NUM_DEFAULTS:-}
+if [ -z "$DEF" ]; then
+  for _d in /usr/local/share/nibras/numbers-default.tsv "$HOME/.nibras/numbers-default.tsv"; do [ -r "$_d" ] && DEF=$_d && break; done
+fi
+L=${NIBRAS_LANG:-}
+[ -n "$L" ] || L=$(cat /etc/nibras/lang 2>/dev/null || cat "$HOME/.nibras/lang" 2>/dev/null || echo en)
+case "$L" in az|tr|ru|ar) ;; *) L=en ;; esac
+T0=${TMPDIR:-$HOME/.nibras}; mkdir -p "$T0" 2>/dev/null
+T=$T0/nn.$$
+trap 'rm -f "$T".* 2>/dev/null' EXIT
+trap 'exit 130' INT HUP TERM
+
+# ---- messages (en az tr ru ar) -------------------------------------------------------------
+msg() {
+  _k=$1; shift
+  case "$L:$_k" in
+    en:run) _m='Run?' ;; az:run) _m='İşə salım?' ;; tr:run) _m='Çalıştırılsın mı?' ;; ru:run) _m='Выполнить?' ;; ar:run) _m='تشغيل؟' ;;
+    en:cancel) _m='Cancelled.' ;; az:cancel) _m='Ləğv edildi.' ;; tr:cancel) _m='İptal edildi.' ;; ru:cancel) _m='Отменено.' ;; ar:cancel) _m='أُلغي.' ;;
+    en:none) _m='No command has number %s. Type n to see the list.' ;; az:none) _m='%s nömrəli əmr yoxdur. Siyahı üçün n yazın.' ;; tr:none) _m='%s numaralı komut yok. Liste için n yazın.' ;; ru:none) _m='Нет команды с номером %s. Введите n, чтобы увидеть список.' ;; ar:none) _m='لا يوجد أمر بالرقم %s. اكتب n لعرض القائمة.' ;;
+    en:saved) _m='Saved: %s' ;; az:saved) _m='Saxlandı: %s' ;; tr:saved) _m='Kaydedildi: %s' ;; ru:saved) _m='Сохранено: %s' ;; ar:saved) _m='تم الحفظ: %s' ;;
+    en:deleted) _m='Deleted: %s' ;; az:deleted) _m='Silindi: %s' ;; tr:deleted) _m='Silindi: %s' ;; ru:deleted) _m='Удалено: %s' ;; ar:deleted) _m='تم الحذف: %s' ;;
+    en:taken) _m='Number %s is already used. Use n set %s … to change it, or n mv to move it.' ;; az:taken) _m='%s nömrəsi artıq istifadə olunur. Dəyişmək üçün n set %s … yazın, yerini dəyişmək üçün n mv.' ;; tr:taken) _m='%s numarası zaten kullanılıyor. Değiştirmek için n set %s … yazın, taşımak için n mv.' ;; ru:taken) _m='Номер %s уже занят. Измените его через n set %s … или переместите через n mv.' ;; ar:taken) _m='الرقم %s مستخدم بالفعل. استخدم n set %s … للتغيير أو n mv للنقل.' ;;
+    en:badnum) _m='Use a number from 1 to 9999.' ;; az:badnum) _m='1-dən 9999-a qədər nömrə yazın.' ;; tr:badnum) _m='1 ile 9999 arasında bir numara yazın.' ;; ru:badnum) _m='Укажите номер от 1 до 9999.' ;; ar:badnum) _m='استخدم رقماً من 1 إلى 9999.' ;;
+    en:nocmd) _m='Write the command after the number, for example: n add 100 htop' ;; az:nocmd) _m='Nömrədən sonra əmri yazın, məsələn: n add 100 htop' ;; tr:nocmd) _m='Numaradan sonra komutu yazın, örneğin: n add 100 htop' ;; ru:nocmd) _m='Напишите команду после номера, например: n add 100 htop' ;; ar:nocmd) _m='اكتب الأمر بعد الرقم، مثال: n add 100 htop' ;;
+    en:resetq) _m='Reset ALL numbers to the defaults? Your changes are kept in %s.bak. [y/N]' ;; az:resetq) _m='BÜTÜN nömrələr ilkin hala qaytarılsın? Dəyişikliklər %s.bak faylında qalır. [y/N]' ;; tr:resetq) _m='TÜM numaralar varsayılana dönsün mü? Değişiklikleriniz %s.bak dosyasında kalır. [y/N]' ;; ru:resetq) _m='Сбросить ВСЕ номера к значениям по умолчанию? Ваши изменения сохранятся в %s.bak. [y/N]' ;; ar:resetq) _m='إعادة كل الأرقام إلى الافتراضي؟ تبقى تغييراتك في %s.bak. [y/N]' ;;
+    en:resetok) _m='Reset done.' ;; az:resetok) _m='İlkin hala qaytarıldı.' ;; tr:resetok) _m='Varsayılana döndürüldü.' ;; ru:resetok) _m='Сброшено.' ;; ar:resetok) _m='تمت إعادة الضبط.' ;;
+    en:imported) _m='Imported %s, skipped %s.' ;; az:imported) _m='İdxal edildi: %s, ötürüldü: %s.' ;; tr:imported) _m='İçe aktarıldı: %s, atlandı: %s.' ;; ru:imported) _m='Импортировано: %s, пропущено: %s.' ;; ar:imported) _m='تم الاستيراد: %s، تم التخطي: %s.' ;;
+    en:notjson) _m='This is not a Nibras numbers JSON file (a list of {"n":…,"cmd":…}).' ;; az:notjson) _m='Bu, Nibras nömrə JSON faylı deyil ({"n":…,"cmd":…} siyahısı olmalıdır).' ;; tr:notjson) _m='Bu bir Nibras numara JSON dosyası değil ({"n":…,"cmd":…} listesi olmalı).' ;; ru:notjson) _m='Это не JSON-файл номеров Nibras (список {"n":…,"cmd":…}).' ;; ar:notjson) _m='هذا ليس ملف JSON لأرقام Nibras (قائمة {"n":…,"cmd":…}).' ;;
+    en:exported) _m='Exported %s entries to %s' ;; az:exported) _m='%s qeyd %s faylına yazıldı' ;; tr:exported) _m='%s kayıt %s dosyasına yazıldı' ;; ru:exported) _m='%s записей сохранено в %s' ;; ar:exported) _m='تم تصدير %s إدخال إلى %s' ;;
+    en:nodef) _m='The default table is missing (numbers-default.tsv). Reinstall the app or run: nibras update' ;; az:nodef) _m='İlkin cədvəl tapılmadı (numbers-default.tsv). Tətbiqi yenidən quraşdırın.' ;; tr:nodef) _m='Varsayılan tablo bulunamadı (numbers-default.tsv). Uygulamayı yeniden kurun.' ;; ru:nodef) _m='Таблица по умолчанию не найдена (numbers-default.tsv). Переустановите приложение.' ;; ar:nodef) _m='الجدول الافتراضي غير موجود (numbers-default.tsv). أعد تثبيت التطبيق.' ;;
+    en:ans) _m='y yes h e evet д да نعم ن' ;;
+    *) _m=$_k ;;
+  esac
+  # shellcheck disable=SC2059
+  printf "$_m" "$@"
+}
+die() { msg "$@" >&2; printf '\n' >&2; exit 1; }
+
+# ---- tables ------------------------------------------------------------------------------
+# $T.a = defaults  : n fl key raw label cmd src(d)
+# $T.tbl = effective: same columns, src d (default) m (changed default) u (yours)
+shortcmd() { _s=$1; [ ${#_s} -gt 40 ] && _s="$(printf '%s' "$_s" | cut -c1-39)…"; printf '%s' "$_s"; }
+label_of_key() { # key -> localized default label
+  while IFS=$TAB read -r k_n k_f k_k k_r k_l k_c k_s; do [ "$k_k" = "$1" ] && { printf '%s' "$k_l"; return 0; }; done < "$T.a"
+  return 1
+}
+build() {
+  [ -r "$DEF" ] || die nodef
+  while IFS=$TAB read -r b_n b_fl b_key b_en b_az b_tr b_ru b_ar b_cmd; do
+    case $b_n in ''|'#'*) continue ;; esac
+    case $L in az) b_lab=$b_az ;; tr) b_lab=$b_tr ;; ru) b_lab=$b_ru ;; ar) b_lab=$b_ar ;; *) b_lab=$b_en ;; esac
+    printf '%s\t%s\t%s\t-\t%s\t%s\td\n' "$b_n" "$b_fl" "$b_key" "$b_lab" "$b_cmd"
+  done < "$DEF" > "$T.a"
+  cp "$T.a" "$T.m"
+  if [ -r "$UF" ]; then
+    while IFS=$TAB read -r b_n b_fl b_key b_raw b_cmd; do
+      case $b_n in ''|'#'*) continue ;; esac
+      case $b_n in *[!0-9]*) continue ;; esac
+      if [ "$b_fl" = x ]; then printf '%s\tx\t-\t-\t-\t-\tx\n' "$b_n" >> "$T.m"; continue; fi
+      if [ "$b_raw" != - ]; then b_lab=$b_raw
+      elif [ "$b_key" != - ] && b_lab=$(label_of_key "$b_key"); then :
+      else b_lab=$(shortcmd "$b_cmd"); fi
+      if [ "$b_key" != - ]; then b_src=m; else b_src=u; fi
+      printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$b_n" "$b_fl" "$b_key" "$b_raw" "$b_lab" "$b_cmd" "$b_src" >> "$T.m"
+    done < "$UF"
+  fi
+  sort -s -n -t "$TAB" -k1,1 "$T.m" > "$T.s"
+  : > "$T.tbl"; b_pn=; b_pl=
+  while IFS= read -r b_line; do
+    b_n=${b_line%%"$TAB"*}
+    if [ "$b_n" != "$b_pn" ]; then [ -n "$b_pl" ] && emit "$b_pl"; b_pn=$b_n; fi
+    b_pl=$b_line
+  done < "$T.s"
+  [ -n "$b_pl" ] && emit "$b_pl"
+  return 0
+}
+emit() { case $1 in *"${TAB}x${TAB}-${TAB}-${TAB}-${TAB}-${TAB}x") ;; *) printf '%s\n' "$1" >> "$T.tbl" ;; esac; }
+getn() { # number -> E_fl E_key E_raw E_lab E_cmd E_src
+  while IFS=$TAB read -r g_n g_fl g_key g_raw g_lab g_cmd g_src; do
+    [ "$g_n" = "$1" ] && { E_fl=$g_fl; E_key=$g_key; E_raw=$g_raw; E_lab=$g_lab; E_cmd=$g_cmd; E_src=$g_src; return 0; }
+  done < "$T.tbl"
+  return 1
+}
+getdef() { # number -> D_fl D_key D_cmd (from defaults)
+  while IFS=$TAB read -r h_n h_fl h_key h_raw h_lab h_cmd h_src; do
+    [ "$h_n" = "$1" ] && { D_fl=$h_fl; D_key=$h_key; D_cmd=$h_cmd; return 0; }
+  done < "$T.a"
+  return 1
+}
+maxnum() { _mx=0; while IFS=$TAB read -r m_n m_r; do [ "$m_n" -gt "$_mx" ] && _mx=$m_n; done < "$T.tbl"; echo "$_mx"; }
+
+# ---- user file ---------------------------------------------------------------------------
+udrop() { # remove the line for number $1
+  [ -f "$UF" ] || return 0
+  while IFS=$TAB read -r u_a u_b u_c u_d u_e; do
+    case $u_a in ''|'#'*) ;; "$1") ;; *) printf '%s\t%s\t%s\t%s\t%s\n' "$u_a" "$u_b" "$u_c" "$u_d" "$u_e" ;; esac
+  done < "$UF" > "$T.u"
+  usave "$T.u"
+}
+usave() { # sorted file $1 -> $UF with header
+  mkdir -p "$(dirname "$UF")"
+  { printf '# Nibras numbered commands: only your changes. Fields (tab separated): number, flags (c = ask first, x = deleted), key, label, command. Use n set / n add / n del.\n'
+    sort -s -n -t "$TAB" -k1,1 "$1"; } > "$UF.new" && mv "$UF.new" "$UF"
+}
+clean() { printf '%s' "$1" | tr '\t\r\n' '   '; }
+ustore() { # n fl key raw cmd   (drops the line when it equals the default)
+  udrop "$1"
+  if getdef "$1" && [ "$2" = "$D_fl" ] && [ "$3" = "$D_key" ] && [ "$4" = - ] && [ "$5" = "$D_cmd" ]; then return 0; fi
+  [ -f "$UF" ] && grep -v '^#' "$UF" > "$T.u" || : > "$T.u"
+  printf '%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" "$5" >> "$T.u"
+  usave "$T.u"
+}
+utomb() { udrop "$1"; getdef "$1" || return 0
+  [ -f "$UF" ] && grep -v '^#' "$UF" > "$T.u" || : > "$T.u"
+  printf '%s\tx\t-\t-\t-\n' "$1" >> "$T.u"; usave "$T.u"; }
+isnum() { case $1 in ''|*[!0-9]*) return 1 ;; esac; [ "$1" -ge 1 ] 2>/dev/null && [ "$1" -le 9999 ]; }
+
+# ---- asking, quoting, resolving a command line -----------------------------------------------
+q() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
+qh() { # quote, but keep ~ meaning home
+  case $1 in
+    '~') printf '"$HOME"' ;;
+    '~/'*) printf '"$HOME"'; q "${1#\~}" ;;
+    *) q "$1" ;;
+  esac
+}
+yes_answer() { case $1 in y|Y|yes|YES|Yes|h|H|hə|e|E|evet|Evet|д|Д|да|Да|نعم|ن) return 0 ;; esac; return 1; }
+confirm() { # text
+  [ -n "${NIBRAS_YES:-}" ] && return 0
+  printf '%s [y/N] ' "$(msg run)" >&2
+  read -r _a || _a=; yes_answer "$_a"
+}
+# line N args…  → prints the final command line (asks the {?} questions; asks "Run?" for flagged commands)
+cmd_line() {
+  _num=$1; shift
+  getn "$_num" || die none "$_num"
+  _c=$E_cmd; _o=; _ph=0
+  while :; do
+    case $_c in *'{?'*) ;; *) break ;; esac
+    _pre=${_c%%\{\?*}
+    case $_pre in *'$') _o=$_o$_pre'{?'; _c=${_c#*\{\?}; continue ;; esac   # ${?} stays as it is
+    _rest=${_c#*\{\?}
+    case $_rest in *'}'*) ;; *) break ;; esac
+    _spec=${_rest%%\}*}; _c=${_rest#*\}}
+    _txt=${_spec%%'|'*}; _def=
+    case $_spec in *'|'*) _def=${_spec#*'|'} ;; esac
+    [ -n "$_txt" ] || _txt=$E_lab
+    _ph=$((_ph + 1))
+    if [ $# -gt 0 ]; then _ans=$1; shift
+    else
+      if [ -n "$_def" ]; then printf '%s [%s]: ' "$_txt" "$_def" >&2; else printf '%s: ' "$_txt" >&2; fi
+      read -r _ans || _ans=
+      [ -n "$_ans" ] || _ans=$_def
+      [ -n "$_ans" ] || { msg cancel >&2; printf '\n' >&2; return 3; }
+    fi
+    _o=$_o$_pre$(qh "$_ans")
+  done
+  _o=$_o$_c
+  for _x in "$@"; do _o="$_o $(q "$_x")"; done
+  if [ "$E_fl" = c ]; then
+    printf '%s\n' "$E_lab → $_o" >&2
+    confirm "" || { msg cancel >&2; printf '\n' >&2; return 3; }
+  fi
+  printf '%s\n' "$_o"
+}
+
+# ---- list --------------------------------------------------------------------------------
+cmd_list() {
+  if [ -t 1 ]; then B=$(printf '\033[1;33m'); D=$(printf '\033[2m'); R=$(printf '\033[0m'); else B=; D=; R=; fi
+  while IFS=$TAB read -r l_n l_fl l_key l_raw l_lab l_cmd l_src; do
+    if [ -n "${1:-}" ]; then printf '%s\n%s\n' "$l_lab" "$l_cmd" | grep -qiF -- "$1" || continue; fi
+    l_w=; [ "$l_fl" = c ] && l_w=' ⚠'
+    l_ed=; [ "$l_src" != d ] && l_ed=' ✎'
+    printf '%s%4s%s  %s%s%s  %s·  %s%s\n' "$B" "$l_n" "$R" "$l_lab" "$l_w" "$l_ed" "$D" "$l_cmd" "$R"
+  done < "$T.tbl"
+  [ -n "${1:-}" ] || { printf '%s' "$D"; case $L in
+    az) printf '  n <nömrə> [sözlər] işə salır · n set/add/del/mv/label/reset/export/import · n help' ;;
+    tr) printf '  n <numara> [sözler] çalıştırır · n set/add/del/mv/label/reset/export/import · n help' ;;
+    ru) printf '  n <номер> [слова] выполняет · n set/add/del/mv/label/reset/export/import · n help' ;;
+    ar) printf '  n <رقم> [كلمات] يشغّل · n set/add/del/mv/label/reset/export/import · n help' ;;
+    *) printf '  n <number> [words] runs it · n set/add/del/mv/label/reset/export/import · n help' ;; esac; printf '%s\n' "$R"; }
+}
+
+cmd_help() {
+  case $L in
+  az) cat <<'EOF'
+n                        siyahı (nömrə · ad · əmr). ⚠ = əvvəl soruşur, ✎ = sizin dəyişiklik
+n 5 [sözlər]             5 nömrəli əmri işə salır (sözlər {?} suallarına və ya sonuna gedir)
+5                        sadəcə nömrə də işləyir (bash/zsh)
+n find mətn              siyahıda axtar
+n show 5                 əmri göstər
+n set 5 [-l ad] [-c|-C] [əmr…]   dəyiş (-c = əvvəl soruş, -C = soruşma)
+n add [nömrə] [-l ad] [-c] əmr…  əlavə et (nömrə yazmasanız ilk boş nömrə)
+n label 5 yeni ad        adı dəyiş
+n mv 5 20                nömrəni köçür (20 doludursa yerlərini dəyişir)
+n del 5                  sil
+n reset [5]              bir nömrəni / hamısını ilkin hala qaytar
+n export [fayl.json]     dəyişikliklərinizi JSON kimi yaz (--all = bütün cədvəl)
+n import fayl.json       JSON-dan yüklə (--replace = əvvəlcə köhnə dəyişiklikləri sil)
+n path                   dəyişikliklərinizin saxlandığı fayl
+Əmrdə {?} sualdır: pkg install {?}   ·   {?Mətn|ilkin} sualı və ilkin cavabı təyin edir
+EOF
+  ;;
+  tr) cat <<'EOF'
+n                        liste (numara · ad · komut). ⚠ = önce sorar, ✎ = sizin değişikliğiniz
+n 5 [sözler]             5 numaralı komutu çalıştırır (sözler {?} sorularına ya da sona gider)
+5                        sadece numara da çalışır (bash/zsh)
+n find metin             listede ara
+n show 5                 komutu göster
+n set 5 [-l ad] [-c|-C] [komut…]   değiştir (-c = önce sor, -C = sorma)
+n add [numara] [-l ad] [-c] komut…  ekle (numara yazmazsanız ilk boş numara)
+n label 5 yeni ad        adı değiştir
+n mv 5 20                numarayı taşı (20 doluysa yer değiştirirler)
+n del 5                  sil
+n reset [5]              bir numarayı / hepsini varsayılana döndür
+n export [dosya.json]    değişikliklerinizi JSON olarak yaz (--all = tüm tablo)
+n import dosya.json      JSON'dan yükle (--replace = önce eski değişiklikleri sil)
+n path                   değişikliklerinizin saklandığı dosya
+Komuttaki {?} bir sorudur: pkg install {?}   ·   {?Metin|varsayılan} soruyu ve varsayılan cevabı belirler
+EOF
+  ;;
+  ru) cat <<'EOF'
+n                        список (номер · название · команда). ⚠ = сначала спросит, ✎ = ваше изменение
+n 5 [слова]              выполнить команду номер 5 (слова идут в вопросы {?} или в конец)
+5                        просто номер тоже работает (bash/zsh)
+n find текст             поиск по списку
+n show 5                 показать команду
+n set 5 [-l имя] [-c|-C] [команда…]   изменить (-c = спрашивать, -C = не спрашивать)
+n add [номер] [-l имя] [-c] команда…  добавить (без номера возьмёт первый свободный)
+n label 5 новое имя      переименовать
+n mv 5 20                переместить номер (если 20 занят, поменяются местами)
+n del 5                  удалить
+n reset [5]              вернуть один номер / все к значениям по умолчанию
+n export [файл.json]     сохранить ваши изменения в JSON (--all = вся таблица)
+n import файл.json       загрузить из JSON (--replace = сначала удалить старые изменения)
+n path                   файл, где хранятся ваши изменения
+{?} в команде это вопрос: pkg install {?}   ·   {?Текст|по умолчанию} задаёт вопрос и ответ по умолчанию
+EOF
+  ;;
+  ar) cat <<'EOF'
+n                        القائمة (الرقم · الاسم · الأمر). ⚠ = يسأل أولاً، ✎ = تعديلك
+n 5 [كلمات]              تشغيل الأمر رقم 5 (الكلمات تذهب إلى أسئلة {?} أو إلى النهاية)
+5                        الرقم وحده يعمل أيضاً (bash/zsh)
+n find نص                بحث في القائمة
+n show 5                 عرض الأمر
+n set 5 [-l اسم] [-c|-C] [أمر…]   تغيير (-c = اسأل أولاً، -C = لا تسأل)
+n add [رقم] [-l اسم] [-c] أمر…    إضافة (بدون رقم يُستخدم أول رقم فارغ)
+n label 5 اسم جديد       تغيير الاسم
+n mv 5 20                نقل الرقم (يتبادلان إن كان 20 مشغولاً)
+n del 5                  حذف
+n reset [5]              إعادة رقم واحد / الكل إلى الافتراضي
+n export [ملف.json]      حفظ تغييراتك كـ JSON (‏--all = الجدول كله)
+n import ملف.json        تحميل من JSON (‏--replace = حذف التغييرات القديمة أولاً)
+n path                   الملف الذي تُحفظ فيه تغييراتك
+{?} في الأمر سؤال: pkg install {?}   ·   {?النص|الافتراضي} يحدد السؤال والإجابة الافتراضية
+EOF
+  ;;
+  *) cat <<'EOF'
+n                        the list (number · name · command). ⚠ = asks first, ✎ = changed by you
+n 5 [words]              run command number 5 (the words answer its {?} questions, or go to the end)
+5                        a bare number works too (bash/zsh)
+n find text              search the list
+n show 5                 show the command
+n set 5 [-l name] [-c|-C] [command…]   change it (-c = ask first, -C = don't ask)
+n add [number] [-l name] [-c] command…   add (without a number: the first free one)
+n label 5 new name       rename
+n mv 5 20                move a number (if 20 is taken they swap)
+n del 5                  delete
+n reset [5]              back to the default for one number / for all
+n export [file.json]     write your changes as JSON (--all = the whole table)
+n import file.json       load from JSON (--replace = drop your old changes first)
+n path                   the file where your changes are kept
+{?} in a command is a question: pkg install {?}   ·   {?Text|default} sets the question and the default answer
+EOF
+  ;;
+  esac
+}
+
+# ---- changing the table -------------------------------------------------------------------
+parse_opts() { # sets O_label O_fl O_cmd from "$@"
+  O_label=; O_fl=; O_cmd=; O_has_label=0
+  while [ $# -gt 0 ]; do
+    case $1 in
+      -l|--label) [ $# -ge 2 ] || return 1; O_label=$2; O_has_label=1; shift 2 ;;
+      -c|--confirm) O_fl=c; shift ;;
+      -C|--no-confirm) O_fl=-; shift ;;
+      --) shift; break ;;
+      *) break ;;
+    esac
+  done
+  O_cmd="$*"
+}
+cmd_set() {
+  isnum "${1:-}" || die badnum; _n=$1; shift
+  parse_opts "$@" || die nocmd
+  getn "$_n" || die none "$_n"
+  _fl=$E_fl; _key=$E_key; _raw=$E_raw; _cmd=$E_cmd
+  [ -n "$O_fl" ] && _fl=$O_fl
+  [ "$O_has_label" = 1 ] && { _raw=$(clean "$O_label"); _key=-; [ -n "$_raw" ] || _raw=-; }
+  [ -n "$O_cmd" ] && _cmd=$(clean "$O_cmd")
+  [ "$_fl" = - ] || [ "$_fl" = c ] || _fl=-
+  # a default key only keeps its translated name while the label is not changed by hand
+  [ "$_raw" != - ] && _key=-
+  ustore "$_n" "$_fl" "$_key" "$_raw" "$_cmd"
+  msg saved "$_n"; printf '\n'
+}
+cmd_add() {
+  _n=
+  if isnum "${1:-}" && [ $# -ge 2 ]; then _n=$1; shift; fi
+  parse_opts "$@" || die nocmd
+  [ -n "$O_cmd" ] || die nocmd
+  if [ -z "$_n" ]; then _n=$(( $(maxnum) + 1 )); else getn "$_n" && die taken "$_n" "$_n"; fi
+  isnum "$_n" || die badnum
+  _raw=$(clean "$O_label"); [ -n "$_raw" ] || _raw=-
+  ustore "$_n" "${O_fl:--}" - "$_raw" "$(clean "$O_cmd")"
+  msg saved "$_n"; printf '\n'
+}
+cmd_label() { isnum "${1:-}" || die badnum; _n=$1; shift; getn "$_n" || die none "$_n"; [ $# -gt 0 ] || die nocmd
+  ustore "$_n" "$E_fl" - "$(clean "$*")" "$E_cmd"; msg saved "$_n"; printf '\n'; }
+cmd_del() { isnum "${1:-}" || die badnum; getn "$1" || die none "$1"
+  if getdef "$1"; then utomb "$1"; else udrop "$1"; fi; msg deleted "$1"; printf '\n'; }
+cmd_mv() {
+  isnum "${1:-}" && isnum "${2:-}" || die badnum
+  getn "$1" || die none "$1"
+  a_fl=$E_fl; a_key=$E_key; a_raw=$E_raw; a_cmd=$E_cmd
+  if [ "$1" = "$2" ]; then return 0; fi
+  if getn "$2"; then
+    b_fl=$E_fl; b_key=$E_key; b_raw=$E_raw; b_cmd=$E_cmd
+    ustore "$1" "$b_fl" "$b_key" "$b_raw" "$b_cmd"
+  else
+    if getdef "$1"; then utomb "$1"; else udrop "$1"; fi
+  fi
+  ustore "$2" "$a_fl" "$a_key" "$a_raw" "$a_cmd"
+  msg saved "$2"; printf '\n'
+}
+cmd_reset() {
+  if [ -n "${1:-}" ]; then
+    isnum "$1" || die badnum; udrop "$1"; msg resetok; printf '\n'; return 0
+  fi
+  [ -f "$UF" ] || { msg resetok; printf '\n'; return 0; }
+  if [ -z "${NIBRAS_YES:-}" ]; then
+    msg resetq "$UF" >&2; printf ' ' >&2; read -r _a || _a=
+    yes_answer "$_a" || { msg cancel; printf '\n'; return 3; }
+  fi
+  cp "$UF" "$UF.bak" 2>/dev/null; rm -f "$UF"; msg resetok; printf '\n'
+}
+
+# ---- JSON export / import -------------------------------------------------------------------
+jesc() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's/{/\\u007b/g' -e 's/}/\\u007d/g'; }
+cmd_export() {
+  _all=0; _out=
+  for _a in "$@"; do case $_a in --all) _all=1 ;; *) _out=$_a ;; esac; done
+  : > "$T.j"; _cnt=0
+  if [ "$_all" = 1 ]; then _src="$T.tbl"; else
+    : > "$T.e"
+    [ -r "$UF" ] && while IFS=$TAB read -r x_n x_fl x_key x_raw x_cmd; do
+      case $x_n in ''|'#'*) continue ;; esac
+      if [ "$x_fl" = x ]; then printf '%s\tx\t-\t-\t-\t-\tx\n' "$x_n"; else printf '%s\t%s\t%s\t%s\t-\t%s\tm\n' "$x_n" "$x_fl" "$x_key" "$x_raw" "$x_cmd"; fi
+    done < "$UF" > "$T.e"
+    _src="$T.e"
+  fi
+  while IFS=$TAB read -r x_n x_fl x_key x_raw x_lab x_cmd x_src; do
+    _cnt=$((_cnt + 1))
+    if [ "$x_fl" = x ]; then printf ' {"n":%s,"deleted":true}\n' "$x_n" >> "$T.j"; continue; fi
+    x_o=" {\"n\":$x_n"
+    [ "$x_key" != - ] && x_o="$x_o,\"key\":\"$(jesc "$x_key")\""
+    [ "$x_raw" != - ] && x_o="$x_o,\"label\":\"$(jesc "$x_raw")\""
+    x_o="$x_o,\"cmd\":\"$(jesc "$x_cmd")\""
+    if [ "$x_fl" = c ]; then x_o="$x_o,\"confirm\":true"; else x_o="$x_o,\"confirm\":false"; fi
+    printf '%s}\n' "$x_o" >> "$T.j"
+  done < "$_src"
+  # commas between objects
+  { printf '[\n'; _i=0; while IFS= read -r l; do _i=$((_i + 1)); [ "$_i" -lt "$_cnt" ] && printf '%s,\n' "$l" || printf '%s\n' "$l"; done < "$T.j"; printf ']\n'; } > "$T.json"
+  if [ -n "$_out" ]; then cp "$T.json" "$_out" || exit 1; msg exported "$_cnt" "$_out"; printf '\n'; else cat "$T.json"; fi
+}
+jget() { # field line  → raw (still escaped) string value
+  printf '%s' "$2" | sed -nE "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"(([^\"\\\\]|\\\\.)*)\".*/\1/p"
+}
+junesc() { printf '%s' "$1" | sed -e 's/\\\\/@@BS@@/g' -e 's/\\"/"/g' -e 's/\\u007[bB]/{/g' -e 's/\\u007[dD]/}/g' -e 's/\\[nrt]/ /g' -e 's/\\\//\//g' -e 's/@@BS@@/\\/g'; }
+cmd_import() {
+  _rep=0; _f=
+  for _a in "$@"; do case $_a in --replace) _rep=1 ;; *) _f=$_a ;; esac; done
+  [ -n "$_f" ] && [ -r "$_f" ] || die notjson
+  tr -d '\r\n' < "$_f" > "$T.in"
+  grep -q '^[[:space:]]*\[' "$T.in" && grep -q '{' "$T.in" || die notjson
+  # braces inside strings ({?}, ${VAR}) must not look like the end of an object
+  sed -E -e 's/\{\?([^{}"]*)\}/\\u007b?\1\\u007d/g' -e 's/\$\{([^{}"]*)\}/$\\u007b\1\\u007d/g' "$T.in" > "$T.in2"
+  sed 's/}/}\
+/g' "$T.in2" > "$T.objs"
+  [ "$_rep" = 1 ] && { [ -f "$UF" ] && cp "$UF" "$UF.bak"; rm -f "$UF"; build; }
+  _ok=0; _bad=0
+  while IFS= read -r i_o; do
+    case $i_o in *'"n"'*) ;; *) continue ;; esac
+    i_n=$(printf '%s' "$i_o" | sed -nE 's/.*"n"[[:space:]]*:[[:space:]]*"?([0-9]+)"?.*/\1/p')
+    if ! isnum "$i_n"; then _bad=$((_bad + 1)); continue; fi
+    case $i_o in *'"deleted"'*true*) if getn "$i_n"; then if getdef "$i_n"; then utomb "$i_n"; else udrop "$i_n"; fi; fi; build; _ok=$((_ok + 1)); continue ;; esac
+    i_key=$(junesc "$(jget key "$i_o")"); i_raw=$(clean "$(junesc "$(jget label "$i_o")")"); i_cmd=$(clean "$(junesc "$(jget cmd "$i_o")")")
+    i_fl=-; case $i_o in *'"confirm"'*true*) i_fl=c ;; esac
+    [ -n "$i_key" ] || i_key=-; [ -n "$i_raw" ] || i_raw=-
+    if [ -z "$i_cmd" ] && [ "$i_key" != - ]; then
+      i_cmd=$(while IFS=$TAB read -r d_n d_fl d_k d_r d_l d_c d_s; do [ "$d_k" = "$i_key" ] && { printf '%s' "$d_c"; break; }; done < "$T.a")
+    fi
+    if [ -z "$i_cmd" ]; then _bad=$((_bad + 1)); continue; fi
+    [ "$i_raw" != - ] && i_key=-
+    ustore "$i_n" "$i_fl" "$i_key" "$i_raw" "$i_cmd"; build; _ok=$((_ok + 1))
+  done < "$T.objs"
+  msg imported "$_ok" "$_bad"; printf '\n'
+}
+
+# ---- main ---------------------------------------------------------------------------------
+build
+case "${1:-list}" in
+  list|ls|'') [ $# -gt 0 ] && shift; cmd_list "$@" ;;
+  find|search) shift; cmd_list "${*:-}" ;;
+  help|-h|--help|'?') cmd_help ;;
+  show) isnum "${2:-}" || die badnum; getn "$2" || die none "$2"; printf '%s  %s%s\n    %s\n' "$2" "$E_lab" "$([ "$E_fl" = c ] && printf ' ⚠')" "$E_cmd" ;;
+  set|change|edit) shift; cmd_set "$@" ;;
+  add|new) shift; cmd_add "$@" ;;
+  label|name|rename) shift; cmd_label "$@" ;;
+  del|rm|delete|remove) shift; cmd_del "$@" ;;
+  mv|move) shift; cmd_mv "$@" ;;
+  reset) shift; cmd_reset "$@" ;;
+  export) shift; cmd_export "$@" ;;
+  import) shift; cmd_import "$@" ;;
+  path) printf '%s\n' "$UF" ;;
+  --line) shift; isnum "${1:-}" || die badnum; cmd_line "$@" ;;
+  run) shift; isnum "${1:-}" || die badnum
+    _l=$(cmd_line "$@") || exit $?; [ -n "$_l" ] || exit 0
+    [ -t 2 ] && printf '\033[2m→ %s\033[0m\n' "$_l" >&2
+    rm -f "$T".*; exec sh -c "$_l" ;;
+  *[!0-9]*) cmd_help; exit 1 ;;
+  *) isnum "$1" || die badnum
+    _l=$(cmd_line "$@") || exit $?; [ -n "$_l" ] || exit 0
+    [ -t 2 ] && printf '\033[2m→ %s\033[0m\n' "$_l" >&2
+    rm -f "$T".*; exec sh -c "$_l" ;;
+esac

@@ -225,6 +225,132 @@ Nibras komutlarını Türkçe olarak da yazabilirsiniz. İngilizce adlar her zam
 - `learn` etkileşimli dersleri başlatır: gerçek komutları yazarsınız ve otomatik olarak kontrol edilir.
 - Ana ekran widget'ları sık kullandığınız komutları tek dokunuşla çalıştırır, sunucu durumunu ve namaz vakitlerini gösterir.
 
+<!-- NUMBERS:BEGIN -->
+### 🔢 Numaralı komutlar: `n 5`
+
+Her ana komutun bir numarası var. `n 5` yazın ya da sadece `5` yazıp Enter'a basın, 5 numaralı komut çalışır. Sadece `n` yazarsanız liste görünür. Liste sizin: istediğiniz numarayı değiştirebilir, kendi komutunuzu ekleyebilir, silebilir, sırasını değiştirebilir, sıfırlayabilir ve paylaşabilirsiniz.
+
+```sh
+n                 # tüm liste
+n 2 vim           # 2 numara "pkg install ...": pkg install vim çalışır
+5                 # sadece numara da çalışır
+n set 5 'pkg list-installed | sort'      # 5'in ne yaptığını değiştir
+n add -l "Kısa durum" 'git status -sb'    # yeni numara (ilk boş numara)
+n add 100 'htop'                         # 100 numaraya yeni komut
+n label 100 "İzleyici"                   # adını değiştir
+n mv 100 1                               # 1 numaraya taşı (doluysa yer değiştirir)
+n del 100                                # sil
+n reset 5   /   n reset                  # bir numarayı / hepsini varsayılana döndür
+n export my-numbers.json                 # JSON dosyasına kaydet
+n import my-numbers.json                 # yükle (eski listeyi silmek için --replace)
+```
+
+Uygulamada: yan menü → **123** aynı listeyi açar. Numaraya dokunun, çalışsın; uzun basınca düzenleyin, silin ya da taşıyın.
+
+- ⚠️ işaretli komut önce "Run? [y/N]" sorar (silme, paket kaldırma, push, exit).
+- Komuttaki `{?}` bir sorudur: `pkg install {?}` "Paket kur:" diye sorar ve cevabınızı komuta yazar. `n 2 vim` cevabı kendisi verir. `{?Metin|varsayılan}` soruyu ve varsayılan cevabı belirler.
+- Numaradan sonraki sözcükler komuta gider: `n 6 /sdcard` komutu `ls -la /sdcard` gibi çalışır.
+- Adlar uygulama diline uyar; kendi yazdığınız ad olduğu gibi kalır.
+- Listeniz `~/.nibras/numbers.tsv` dosyasıdır (`n path`). Dosyada yalnızca sizin değişiklikleriniz saklanır; bu yüzden sonraki sürümlerdeki yeni varsayılan komutlar kendiliğinden eklenir ve değişiklikleriniz asla ezilmez.
+- Sadece `1`, `2`, `12` yazmak bash ve zsh'de çalışır. Android kabuğunda `n 12` yazın.
+
+#### Varsayılan numaralar
+
+**Paketler**
+
+| Numara | Komut | Ne yapar |
+| ---: | --- | --- |
+| **1** | `pkg update && pkg upgrade` | Tüm paketleri güncelle |
+| **2** | `pkg install {?}` | Paket kur |
+| **3** | `pkg search {?}` | Paket ara |
+| **4** | `pkg uninstall {?}` | Paketi kaldır ⚠️ |
+| **5** | `pkg list-installed` | Kurulu paketler |
+
+**Dosyalar ve klasörler**
+
+| Numara | Komut | Ne yapar |
+| ---: | --- | --- |
+| **6** | `ls -la` | Dosyaları listele (ayrıntılı) |
+| **7** | `pwd` | Geçerli klasörü göster |
+| **8** | `cd {?\|~}` | Klasöre git (boş = ev) |
+| **9** | `mkdir -p {?}` | Klasör oluştur |
+| **10** | `touch {?}` | Boş dosya oluştur |
+| **11** | `cp -r {?From} {?To}` | Dosya/klasör kopyala |
+| **12** | `mv {?From} {?To}` | Taşı veya yeniden adlandır |
+| **13** | `rm -ri {?}` | Dosya/klasör sil ⚠️ |
+| **14** | `cat {?}` | Dosyayı göster |
+| **15** | `edit {?}` | Nibras düzenleyicide aç |
+| **16** | `nibras-need nano && nano {?}` | nano ile düzenle |
+| **17** | `find . -iname {?}` | Ada göre dosya bul (örn. *.txt) |
+| **18** | `grep -rn {?} .` | Dosyaların içinde metin ara |
+| **19** | `du -sh ./* 2>/dev/null \| sort -h \| tail -20` | En büyük dosya ve klasörler |
+| **20** | `df -h` | Boş depolama |
+
+**Sistem**
+
+| Numara | Komut | Ne yapar |
+| ---: | --- | --- |
+| **21** | `clear` | Ekranı temizle |
+| **22** | `ps` | Çalışan işlemler |
+| **23** | `top` | Canlı işlem izleyici |
+| **24** | `free -m` | Bellek kullanımı |
+| **25** | `uname -a` | Sistem bilgisi |
+| **26** | `date` | Tarih ve saat |
+| **27** | `hist` | Komut geçmişi |
+| **28** | `nibras-info` | Telefon bilgisi |
+| **29** | `nibras-battery-status` | Pil durumu |
+| **30** | `nibras-setup-storage` | Telefon depolamasına izin (/sdcard) |
+
+**Ağ ve SSH**
+
+| Numara | Komut | Ne yapar |
+| ---: | --- | --- |
+| **31** | `ping -c 4 {?}` | Ana bilgisayara ping at |
+| **32** | `curl -sI {?}` | Web adresini kontrol et |
+| **33** | `ip addr` | Ağ adresleri |
+| **34** | `nibras-wifi-connectioninfo` | Wi-Fi bilgisi |
+| **35** | `hosts` | Kayıtlı SSH sunucuları |
+| **36** | `nibras-need ssh && ssh {?user@host}` | SSH ile bağlan |
+| **37** | `nibras-need sftp && sftp {?user@host}` | SFTP aç |
+| **38** | `nibras-sshd` | SSH sunucusunu başlat |
+| **39** | `download {?URL}` | Bağlantı veya video indir |
+
+**Git**
+
+| Numara | Komut | Ne yapar |
+| ---: | --- | --- |
+| **40** | `git status` | Git durumu |
+| **41** | `git pull` | Git pull (güncelle) |
+| **42** | `clone {?}` | Depoyu klonla |
+| **43** | `git log --oneline -15` | Son 15 commit |
+| **44** | `git diff` | Değişiklikleri göster |
+| **45** | `git add -A && git commit -m {?}` | Tümünü commit et |
+| **46** | `git push` | Git push (gönder) ⚠️ |
+
+**Kod**
+
+| Numara | Komut | Ne yapar |
+| ---: | --- | --- |
+| **47** | `nibras-need python3 && python3` | Python konsolu |
+| **48** | `nibras-need node && node` | Node.js konsolu |
+| **49** | `run {?}` | Kod dosyasını çalıştır (30+ dil) |
+
+**Nibras**
+
+| Numara | Komut | Ne yapar |
+| ---: | --- | --- |
+| **50** | `nibras` | Tüm Nibras araçlarının menüsü |
+| **51** | `files` | Dosya yöneticisi |
+| **52** | `learn` | Etkileşimli dersler |
+| **53** | `customize` | Görünüm menüsü |
+| **54** | `lang` | Dili değiştir |
+| **55** | `backup drive` | Şifreli yedek (Drive) |
+| **56** | `install` | Kurulabilir paketler |
+| **57** | `help` | Yardım: komut listesi |
+| **58** | `exit` | Bu oturumu kapat ⚠️ |
+
+<!-- NUMBERS:END -->
+
 ## 15. İzinler
 
 Nibras Terminal bir izni yalnızca bir komut ona ihtiyaç duyduğunda ister. Kamera, mikrofon, konum, kişiler ve SMS komutları ilk kullanımda izin ister. Oluşturduğunuz APK dosyalarını kurmak için "Bilinmeyen uygulamaları yükle" izni gerekir. Namaz hatırlatmaları için "Alarmlar ve hatırlatıcılar" izni gerekir. Bildirim erişimi, "Sistem ayarlarını değiştirme" ve kablosuz hata ayıklama eşleştirmesi (`nibras-adb pair`) isteğe bağlıdır ve yalnızca bunlardan söz eden komutlar tarafından kullanılır. Root olmadan Windows dosya paylaşımı 445 yerine 4445 numaralı portu kullanır ve `sshfs` gibi FUSE tabanlı araçlar kullanılamaz.

@@ -39,6 +39,12 @@ jobs:
       kind: ${{ steps.d.outputs.kind }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Numbered commands (n 5) tests and docs in sync
+        run: |
+          set -euo pipefail
+          python3 tools/gen-numbers.py --check
+          sh tests/numbers-test.sh dash
+          sh tests/numbers-test.sh bash
       - id: d
         env:
           GH_TOKEN: ${{ github.token }}

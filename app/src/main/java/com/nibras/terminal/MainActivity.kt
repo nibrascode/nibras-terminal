@@ -72,6 +72,7 @@ class MainActivity : Activity(), ServiceConnection, TerminalService.Ui {
     companion object {
         const val EXTRA_ENV = "env"
         const val EXTRA_COMMAND = "command"
+        const val EXTRA_NUMBER = "nibras_num"
         const val EXTRA_TITLE = "title"
         const val EXTRA_BACKGROUND = "background"
         const val ACTION_NEW_SESSION = "com.nibras.terminal.NEW_SESSION"
@@ -350,6 +351,9 @@ class MainActivity : Activity(), ServiceConnection, TerminalService.Ui {
         tools4.addView(button("🎬 " + getString(R.string.tools_media)) { drawer.closeDrawers(); startActivity(Intent(this, MediaActivity::class.java)) }, LinearLayout.LayoutParams(lp))
         tools4.addView(button("🔌 USB") { drawer.closeDrawers(); Launcher.run(this, null, "nibras-usb -l; echo; nibras-usb serial", "USB", keepShell = true) }, LinearLayout.LayoutParams(lp))
         tools4.addView(button("📶 NFC") { drawer.closeDrawers(); Launcher.run(this, null, "nibras-nfc -r short", "NFC", keepShell = true) }, LinearLayout.LayoutParams(lp))
+        val toolsNum = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        toolsNum.addView(button("123  " + getString(R.string.tool_numbers)) { drawer.closeDrawers(); startActivity(Intent(this, NumbersActivity::class.java).putExtra("env", currentEnv())) }, LinearLayout.LayoutParams(lp))
+        panel.addView(toolsNum)
         panel.addView(tools1)
         panel.addView(tools2)
         panel.addView(tools3)
@@ -455,6 +459,7 @@ class MainActivity : Activity(), ServiceConnection, TerminalService.Ui {
             when (what) {
                 "store" -> startActivity(Intent(this, StoreActivity::class.java))
                 "scripts" -> startActivity(Intent(this, ScriptsActivity::class.java))
+                "numbers" -> startActivity(Intent(this, NumbersActivity::class.java).putExtra("env", currentEnv()))
                 "hosts" -> startActivity(Intent(this, HostsActivity::class.java))
                 "files" -> FilesActivity.open(this, currentEnv(), null)
                 "editor" -> EditorActivity.open(this, Rootfs.ANDROID, java.io.File(filesDir, "snippets.txt").absolutePath)
@@ -465,6 +470,13 @@ class MainActivity : Activity(), ServiceConnection, TerminalService.Ui {
                 "monitor" -> { prefs.sp.edit().putBoolean("monitor", true).apply(); startMonitor() }
             }
             if (what == "files" || what == "hosts") intent.action = null
+        }
+        // Numbered commands: the 123 screen asks this session to run `n <number>` (the shell asks its own questions).
+        val number = intent.getIntExtra(EXTRA_NUMBER, 0)
+        if (number > 0) {
+            intent.removeExtra(EXTRA_NUMBER)
+            currentSession()?.write("n $number\r")
+            return false
         }
         val command = intent.getStringArrayExtra(EXTRA_COMMAND)
         if (command != null) {
