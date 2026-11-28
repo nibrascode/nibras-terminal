@@ -92,6 +92,19 @@ if [ -n "${BASH_VERSION:-}" ]; then
   __nibras_rc() { local r=$?; case $r in 0|127|130|141|148) ;; *) printf '\033[2m[exit %s · fix = %s]\033[0m\n' "$r" "${NIBRAS_FIX_HINT:-suggestion}" ;; esac; return $r; }
   case "${PROMPT_COMMAND:-}" in *__nibras_rc*) ;; *) PROMPT_COMMAND="__nibras_rc${PROMPT_COMMAND:+;$PROMPT_COMMAND}" ;; esac
 fi
+# Safety guard (interactive shells only): asks before commands that can destroy data
+# (rm -r on home/system/storage, dd to a device, mkfs, chmod/chown -R on system folders, mv to /dev/null,
+# git push --force, git reset --hard, git clean -fd, git branch -D). Scripts are not affected. guard off = never ask.
+# Defined before the user's aliases so an alias like rm='rm -i' still works on top.
+case $- in *i*)
+  rm() { case " $* " in *" -"[rR]*|*" -"[!-]*[rR]*|*" --recursive"*|*--no-preserve-root*) nibras-guard --ask rm "$@" || return 1 ;; esac; command rm "$@"; }
+  dd() { case " $* " in *of=/dev/*) nibras-guard --ask dd "$@" || return 1 ;; esac; command dd "$@"; }
+  mkfs() { nibras-guard --ask mkfs "$@" || return 1; command mkfs "$@"; }
+  chmod() { case " $* " in *" -"R*|*" -"[!-]*R*|*" --recursive"*) nibras-guard --ask chmod "$@" || return 1 ;; esac; command chmod "$@"; }
+  chown() { case " $* " in *" -"R*|*" -"[!-]*R*|*" --recursive"*) nibras-guard --ask chown "$@" || return 1 ;; esac; command chown "$@"; }
+  mv() { case " $* " in *" /dev/null "*) nibras-guard --ask mv "$@" || return 1 ;; esac; command mv "$@"; }
+  git() { case "${1:-}" in push|reset|clean|branch) nibras-guard --ask git "$@" || return 1 ;; esac; command git "$@"; }
+;; esac
 # Your look: prompt preset and aliases written by the prompt / aliases commands.
 [ -r "$HOME/.nibras/prompt.sh" ] && . "$HOME/.nibras/prompt.sh"
 [ -r "$HOME/.nibras/aliases.sh" ] && . "$HOME/.nibras/aliases.sh"

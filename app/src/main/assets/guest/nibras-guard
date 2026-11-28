@@ -1,0 +1,134 @@
+#!/bin/sh
+# nibras-guard (short name: guard): asks before commands that can destroy data.
+#   guard [status] · guard on · guard off
+#   nibras-guard --check <command> [args…]   prints the reason and exits 0 when the command is dangerous, 1 when it is fine
+#   nibras-guard --ask <command> [args…]     dangerous → explains and asks you to type "yes"; exit 0 = run it
+#   nibras-guard --line "<command line>"    same as --check for a whole typed line (used by explain)
+# Interactive shells call it through small functions (rm, dd, mkfs, chmod, chown, mv, git) from profile.sh.
+# Scripts are never affected. Plain POSIX sh, no awk.
+HOME=${HOME:-/root}
+OFF=${NIBRAS_GUARD_FILE:-$HOME/.nibras/guard-off}
+L=${NIBRAS_LANG:-}
+[ -n "$L" ] || L=$(cat /etc/nibras/lang 2>/dev/null || cat "$HOME/.nibras/lang" 2>/dev/null || echo en)
+case "$L" in az|tr|ru|ar) ;; *) L=en ;; esac
+
+say() { # en az tr ru ar
+  case $L in az) printf '%s' "$2" ;; tr) printf '%s' "$3" ;; ru) printf '%s' "$4" ;; ar) printf '%s' "$5" ;; *) printf '%s' "$1" ;; esac
+}
+reason_text() { # key target
+  case $1 in
+    rm_all) say "deletes $2 and EVERYTHING inside it, with no recycle bin" "$2 və içindəki HƏR ŞEYİ silir, zibil qutusu yoxdur" "$2 ve içindeki HER ŞEYİ siler, çöp kutusu yok" "удалит $2 и ВСЁ внутри, без корзины" "يحذف $2 وكل ما بداخله، بلا سلة محذوفات" ;;
+    rm_root) say "--no-preserve-root lets rm delete the whole system" "--no-preserve-root rm-ə bütün sistemi silməyə icazə verir" "--no-preserve-root rm'nin tüm sistemi silmesine izin verir" "--no-preserve-root позволяет rm удалить всю систему" "‎--no-preserve-root يسمح لـ rm بحذف النظام كله" ;;
+    dd_dev) say "writes raw data over the device $2: everything on it is lost" "$2 qurğusunun üstünə xam məlumat yazır: oradakı hər şey itir" "$2 aygıtının üzerine ham veri yazar: üzerindeki her şey kaybolur" "запишет данные поверх устройства $2: всё на нём пропадёт" "يكتب بيانات خام فوق الجهاز $2: يضيع كل ما عليه" ;;
+    mkfs) say "formats a disk: everything on it is erased" "diski formatlayır: üstündəki hər şey silinir" "diski biçimlendirir: üzerindeki her şey silinir" "форматирует диск: всё будет стёрто" "يهيئ قرصاً: يُمسح كل ما عليه" ;;
+    perm_sys) say "changes owner/permissions of $2 and everything inside; this can break the system or expose your files" "$2 və içindəkilərin sahibini/icazələrini dəyişir; sistemi poza və fayllarınızı aça bilər" "$2 ve içindekilerin sahibini/izinlerini değiştirir; sistemi bozabilir veya dosyalarınızı açabilir" "меняет владельца/права $2 и всего внутри; может сломать систему" "يغيّر مالك/صلاحيات $2 وكل ما بداخله؛ قد يعطل النظام أو يكشف ملفاتك" ;;
+    mv_null) say "moves files into /dev/null: they are gone" "faylları /dev/null-a köçürür: onlar itir" "dosyaları /dev/null'a taşır: kaybolurlar" "перемещает файлы в /dev/null: они исчезнут" "ينقل الملفات إلى ‎/dev/null‎: تختفي" ;;
+    git_force) say "overwrites the history on the server; commits of other people can be lost (safer: --force-with-lease)" "serverdəki tarixçənin üstünə yazır; başqalarının commit-ləri itə bilər (daha təhlükəsiz: --force-with-lease)" "sunucudaki geçmişin üzerine yazar; başkalarının commit'leri kaybolabilir (daha güvenli: --force-with-lease)" "перезапишет историю на сервере; чужие коммиты могут пропасть (безопаснее: --force-with-lease)" "يستبدل السجل على الخادم؛ قد تضيع commits الآخرين (أكثر أماناً: ‎--force-with-lease)" ;;
+    git_hard) say "throws away all uncommitted changes" "commit olunmamış bütün dəyişiklikləri atır" "commit edilmemiş tüm değişiklikleri atar" "выбросит все незакоммиченные изменения" "يتخلص من كل التغييرات غير المحفوظة في commit" ;;
+    git_clean) say "deletes all untracked files and folders in this repository" "bu repozitoriyada izlənməyən bütün faylları və qovluqları silir" "bu depodaki izlenmeyen tüm dosya ve klasörleri siler" "удалит все неотслеживаемые файлы и папки" "يحذف كل الملفات والمجلدات غير المتتبعة في هذا المستودع" ;;
+    git_branch) say "deletes the branch $2 even if it was not merged" "$2 branch-ını birləşdirilməsə belə silir" "$2 dalını birleştirilmemiş olsa bile siler" "удалит ветку $2, даже если она не слита" "يحذف الفرع $2 حتى لو لم يُدمج" ;;
+  esac
+}
+
+critical() { # path → 0 when deleting/changing it recursively is a disaster
+  _p=$1
+  case $_p in '~'|'~/') _p=$HOME ;; esac
+  while :; do case $_p in ?*/) _p=${_p%/} ;; *) break ;; esac; done
+  [ -n "$_p" ] || _p=/
+  case $_p in
+    /|/\*|'/.'|/bin|/boot|/dev|/etc|/lib|/lib64|/proc|/root|/sbin|/sys|/usr|/var|/data|/system|/home|/opt|/sdcard|/storage|/storage/emulated|/storage/emulated/0|/storage/self/primary) return 0 ;;
+  esac
+  [ "$_p" = "$HOME" ] && return 0
+  [ "$_p" = "$HOME/storage" ] || [ "$_p" = "$HOME/storage/shared" ] && return 0
+  case $_p in
+    .|./.|'*') [ "$PWD" = / ] || [ "$PWD" = "$HOME" ] && return 0 ;;
+    ..) case $PWD in /*/*) ;; *) return 0 ;; esac; [ "$(dirname "$PWD")" = "$HOME" ] && return 0 ;;
+  esac
+  return 1
+}
+
+R=; T=
+check() { # sets R (reason key) and T (target); 0 = dangerous
+  R=; T=
+  _c=${1##*/}; [ $# -gt 0 ] && shift
+  case $_c in
+    rm)
+      _rec=0; _end=0
+      for _a in "$@"; do
+        if [ $_end = 0 ]; then case $_a in
+          --) _end=1; continue ;;
+          --no-preserve-root) R=rm_root; return 0 ;;
+          --recursive) _rec=1; continue ;;
+          --*) continue ;;
+          -*[rR]*) _rec=1; continue ;;
+          -*) continue ;;
+        esac; fi
+      done
+      [ $_rec = 1 ] || return 1
+      _end=0
+      for _a in "$@"; do
+        if [ $_end = 0 ]; then case $_a in --) _end=1; continue ;; -*) continue ;; esac; fi
+        critical "$_a" && { R=rm_all; T=$_a; return 0; }
+      done ;;
+    dd)
+      for _a in "$@"; do case $_a in of=/dev/null|of=/dev/zero|of=/dev/stdout|of=/dev/stderr) ;; of=/dev/*) R=dd_dev; T=${_a#of=}; return 0 ;; esac; done ;;
+    mkfs|mkfs.*|mke2fs|mkswap) R=mkfs; return 0 ;;
+    chmod|chown|chgrp)
+      _rec=0
+      for _a in "$@"; do case $_a in -R|--recursive|-*R*) case $_a in --*) [ "$_a" = --recursive ] && _rec=1 ;; *) _rec=1 ;; esac ;; esac; done
+      [ $_rec = 1 ] || return 1
+      for _a in "$@"; do case $_a in -*) continue ;; esac; critical "$_a" && { R=perm_sys; T=$_a; return 0; }; done ;;
+    mv)
+      for _a in "$@"; do [ "$_a" = /dev/null ] && { R=mv_null; return 0; }; done ;;
+    git)
+      # skip global options like -C dir
+      while [ $# -gt 0 ]; do case $1 in -C|-c) shift 2 ;; -*) shift ;; *) break ;; esac; done
+      _sub=${1:-}; [ $# -gt 0 ] && shift
+      case $_sub in
+        push) for _a in "$@"; do case $_a in --force|-f) R=git_force; return 0 ;; +*) R=git_force; return 0 ;; esac; done ;;
+        reset) for _a in "$@"; do [ "$_a" = --hard ] && { R=git_hard; return 0; }; done ;;
+        clean) _f=0; _d=0
+          for _a in "$@"; do case $_a in --force) _f=1 ;; --*) ;; -*) case $_a in *f*) _f=1 ;; esac; case $_a in *[dxX]*) _d=1 ;; esac ;; esac; done
+          [ $_f = 1 ] && [ $_d = 1 ] && { R=git_clean; return 0; } ;;
+        branch) _del=0; for _a in "$@"; do case $_a in -D) _del=1 ;; -*) ;; *) [ $_del = 1 ] && { R=git_branch; T=$_a; return 0; } ;; esac; done ;;
+      esac ;;
+  esac
+  return 1
+}
+
+is_off() { [ -f "$OFF" ]; }
+
+case "${1:-status}" in
+  --check) shift; check "$@" || exit 1; printf '%s\t%s\n' "$R" "$(reason_text "$R" "$T")"; exit 0 ;;
+  --line) shift; set -f
+    # first dangerous part of a line like "cd x && rm -rf ~"
+    printf '%s\n' "$*" | sed -e 's/&&/;/g' -e 's/||/;/g' -e 's/|/;/g' | tr ';' '\n' > "${TMPDIR:-/tmp}/ng.$$" 2>/dev/null || exit 1
+    rc=1
+    while IFS= read -r _seg; do
+      # shellcheck disable=SC2086
+      set -- $_seg
+      while [ $# -gt 0 ]; do case $1 in *=*|sudo|nohup|time|exec|command|env) shift ;; *) break ;; esac; done
+      [ $# -gt 0 ] || continue
+      if check "$@"; then printf '%s\t%s\n' "$R" "$(reason_text "$R" "$T")"; rc=0; break; fi
+    done < "${TMPDIR:-/tmp}/ng.$$"
+    rm -f "${TMPDIR:-/tmp}/ng.$$"; exit $rc ;;
+  --ask) shift
+    is_off && exit 0
+    check "$@" || exit 0
+    _why=$(reason_text "$R" "$T")
+    if [ -t 2 ]; then printf '\033[1;31m⚠ %s\033[0m\n' "$*" >&2; else printf '⚠ %s\n' "$*" >&2; fi
+    printf '  %s\n' "$_why" >&2
+    printf '  %s ' "$(say 'Type yes to run it anyway (guard off turns this off):' 'Yenə də işlətmək üçün yes yazın (guard off bunu söndürür):' 'Yine de çalıştırmak için yes yazın (guard off bunu kapatır):' 'Чтобы всё равно выполнить, введите yes (guard off отключает):' 'اكتب yes للتشغيل على أي حال (guard off يوقف هذا):')" >&2
+    _ans=
+    if [ -r /dev/tty ] && [ -z "${NIBRAS_GUARD_STDIN:-}" ]; then read -r _ans < /dev/tty 2>/dev/null || _ans=; else read -r _ans || _ans=; fi
+    case $_ans in yes|YES|Yes|bəli|Bəli|beli|evet|Evet|да|Да|نعم) exit 0 ;; esac
+    say 'Not run.' 'İşlədilmədi.' 'Çalıştırılmadı.' 'Не выполнено.' 'لم يُشغَّل.' >&2; printf '\n' >&2
+    exit 1 ;;
+  on) rm -f "$OFF"; say 'Guard is on: dangerous commands ask first.' 'Qoruma açıqdır: təhlükəli əmrlər əvvəlcə soruşur.' 'Koruma açık: tehlikeli komutlar önce sorar.' 'Защита включена: опасные команды спрашивают.' 'الحماية مفعلة: الأوامر الخطرة تسأل أولاً.'; printf '\n' ;;
+  off) mkdir -p "$(dirname "$OFF")"; : > "$OFF"; say 'Guard is off. Turn it on again with: guard on' 'Qoruma söndürüldü. Yenidən açmaq: guard on' 'Koruma kapalı. Tekrar açmak için: guard on' 'Защита выключена. Включить: guard on' 'الحماية متوقفة. لتفعيلها: guard on'; printf '\n' ;;
+  status)
+    if is_off; then say 'Guard: off (guard on)' 'Qoruma: söndürülüb (guard on)' 'Koruma: kapalı (guard on)' 'Защита: выключена (guard on)' 'الحماية: متوقفة (guard on)'
+    else say 'Guard: on. Asks before rm -r on home/system/storage, dd to a device, mkfs, chmod/chown -R on system folders, mv to /dev/null, git push --force, git reset --hard, git clean -fd, git branch -D.' 'Qoruma: açıq. Ev/sistem/yaddaş qovluqlarında rm -r, qurğuya dd, mkfs, sistem qovluqlarında chmod/chown -R, /dev/null-a mv, git push --force, git reset --hard, git clean -fd, git branch -D əvvəlcə soruşulur.' 'Koruma: açık. Ev/sistem/depolama klasörlerinde rm -r, aygıta dd, mkfs, sistem klasörlerinde chmod/chown -R, /dev/null’a mv, git push --force, git reset --hard, git clean -fd, git branch -D önce sorulur.' 'Защита: включена. Спрашивает перед rm -r на домашней/системной папке, dd на устройство, mkfs, chmod/chown -R на системных папках, mv в /dev/null, git push --force, git reset --hard, git clean -fd, git branch -D.' 'الحماية: مفعلة. تسأل قبل rm -r على المجلد الرئيسي أو النظام أو التخزين، وdd إلى جهاز، وmkfs، وchmod/chown -R على مجلدات النظام، وmv إلى ‎/dev/null، وgit push --force وgit reset --hard وgit clean -fd وgit branch -D.'; fi
+    printf '\n' ;;
+  *) echo "guard [status|on|off]"; exit 1 ;;
+esac

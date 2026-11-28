@@ -251,6 +251,8 @@ n mv 100 1                               # 1-ci nömrəyə köçür (1 doludursa
 n del 100                                # sil
 n reset 5   /   n reset                  # bir nömrəni / hamısını ilkin hala qaytar
 n export my-numbers.json                 # JSON fayla saxla
+n keep                                   # indicə işlətdiyin əmri yeni nömrə kimi saxla
+n why 19                                 # 19 nömrəsinin nə etdiyini parametr-parametr izah et
 n import my-numbers.json                 # yüklə (əvvəlcə köhnə siyahını silmək üçün --replace)
 ```
 

@@ -220,6 +220,8 @@ n mv 100 1                               # move to number 1 (swaps if 1 is taken
 n del 100                                # delete
 n reset 5   /   n reset                  # default for one number / for everything
 n export my-numbers.json                 # save to a JSON file
+n keep                                   # keep the command you just ran as a new number
+n why 19                                 # explain what number 19 does, flag by flag
 n import my-numbers.json                 # load (add --replace to wipe the old list first)
 ```
 

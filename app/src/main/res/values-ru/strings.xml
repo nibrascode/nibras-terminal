@@ -375,4 +375,8 @@
     <string name="num_bad_file">Это не JSON-файл номеров.</string>
     <string name="num_reset_all">Сбросить все номера по умолчанию</string>
     <string name="num_reset_note">Ваши изменения сохранятся в numbers.tsv.bak.</string>
+    <string name="menu_explain_line">Объяснить эту строку (офлайн)</string>
+    <string name="menu_guard">Защита от опасных команд</string>
+    <string name="guard_on">Защита включена: опасные команды сначала спрашивают.</string>
+    <string name="guard_off">Защита выключена. Опасные команды выполняются без вопроса.</string>
 </resources>

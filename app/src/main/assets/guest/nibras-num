@@ -36,6 +36,7 @@ msg() {
     en:exported) _m='Exported %s entries to %s' ;; az:exported) _m='%s qeyd %s faylına yazıldı' ;; tr:exported) _m='%s kayıt %s dosyasına yazıldı' ;; ru:exported) _m='%s записей сохранено в %s' ;; ar:exported) _m='تم تصدير %s إدخال إلى %s' ;;
     en:nodef) _m='The default table is missing (numbers-default.tsv). Reinstall the app or run: nibras update' ;; az:nodef) _m='İlkin cədvəl tapılmadı (numbers-default.tsv). Tətbiqi yenidən quraşdırın.' ;; tr:nodef) _m='Varsayılan tablo bulunamadı (numbers-default.tsv). Uygulamayı yeniden kurun.' ;; ru:nodef) _m='Таблица по умолчанию не найдена (numbers-default.tsv). Переустановите приложение.' ;; ar:nodef) _m='الجدول الافتراضي غير موجود (numbers-default.tsv). أعد تثبيت التطبيق.' ;;
     en:ans) _m='y yes h e evet д да نعم ن' ;;
+    en:nolast) _m='No last command found. Write it: n keep 70 -- git status -sb' ;; az:nolast) _m='Son əmr tapılmadı. Özünüz yazın: n keep 70 -- git status -sb' ;; tr:nolast) _m='Son komut bulunamadı. Kendiniz yazın: n keep 70 -- git status -sb' ;; ru:nolast) _m='Последняя команда не найдена. Напишите: n keep 70 -- git status -sb' ;; ar:nolast) _m='لم يُعثر على آخر أمر. اكتبه: n keep 70 -- git status -sb' ;;
     *) _m=$_k ;;
   esac
   # shellcheck disable=SC2059
@@ -205,6 +206,8 @@ n reset [5]              bir nömrəni / hamısını ilkin hala qaytar
 n export [fayl.json]     dəyişikliklərinizi JSON kimi yaz (--all = bütün cədvəl)
 n import fayl.json       JSON-dan yüklə (--replace = əvvəlcə köhnə dəyişiklikləri sil)
 n path                   dəyişikliklərinizin saxlandığı fayl
+n keep [nömrə]           son işlətdiyiniz əmri nömrəyə saxla
+n why 5                  5 nömrəli əmri izah et (oflayn)
 Əmrdə {?} sualdır: pkg install {?}   ·   {?Mətn|ilkin} sualı və ilkin cavabı təyin edir
 EOF
   ;;
@@ -223,6 +226,8 @@ n reset [5]              bir numarayı / hepsini varsayılana döndür
 n export [dosya.json]    değişikliklerinizi JSON olarak yaz (--all = tüm tablo)
 n import dosya.json      JSON'dan yükle (--replace = önce eski değişiklikleri sil)
 n path                   değişikliklerinizin saklandığı dosya
+n keep [numara]          son çalıştırdığınız komutu numaraya kaydet
+n why 5                  5 numaralı komutu açıkla (çevrimdışı)
 Komuttaki {?} bir sorudur: pkg install {?}   ·   {?Metin|varsayılan} soruyu ve varsayılan cevabı belirler
 EOF
   ;;
@@ -241,6 +246,8 @@ n reset [5]              вернуть один номер / все к знач
 n export [файл.json]     сохранить ваши изменения в JSON (--all = вся таблица)
 n import файл.json       загрузить из JSON (--replace = сначала удалить старые изменения)
 n path                   файл, где хранятся ваши изменения
+n keep [номер]           сохранить последнюю команду под номером
+n why 5                  объяснить команду 5 (офлайн)
 {?} в команде это вопрос: pkg install {?}   ·   {?Текст|по умолчанию} задаёт вопрос и ответ по умолчанию
 EOF
   ;;
@@ -259,6 +266,8 @@ n reset [5]              إعادة رقم واحد / الكل إلى الافت
 n export [ملف.json]      حفظ تغييراتك كـ JSON (‏--all = الجدول كله)
 n import ملف.json        تحميل من JSON (‏--replace = حذف التغييرات القديمة أولاً)
 n path                   الملف الذي تُحفظ فيه تغييراتك
+n keep [رقم]             حفظ آخر أمر شغّلته على رقم
+n why 5                  شرح الأمر رقم 5 (دون اتصال)
 {?} في الأمر سؤال: pkg install {?}   ·   {?النص|الافتراضي} يحدد السؤال والإجابة الافتراضية
 EOF
   ;;
@@ -277,6 +286,8 @@ n reset [5]              back to the default for one number / for all
 n export [file.json]     write your changes as JSON (--all = the whole table)
 n import file.json       load from JSON (--replace = drop your old changes first)
 n path                   the file where your changes are kept
+n keep [number]          save the last command you ran to a number
+n why 5                  explain command 5, flag by flag (offline)
 {?} in a command is a question: pkg install {?}   ·   {?Text|default} sets the question and the default answer
 EOF
   ;;
@@ -321,6 +332,31 @@ cmd_add() {
   _raw=$(clean "$O_label"); [ -n "$_raw" ] || _raw=-
   ustore "$_n" "${O_fl:--}" - "$_raw" "$(clean "$O_cmd")"
   msg saved "$_n"; printf '\n'
+}
+lastcmd() { # the last command you ran (not n …)
+  _lc=$(cat "$HOME/.nibras/last-cmd" 2>/dev/null)
+  case $_lc in ''|'[hidden]'|'n keep'*|'n '*|n) _lc= ;; esac
+  if [ -z "$_lc" ]; then
+    for _h in "${HISTFILE:-}" "$HOME/.ash_history" "$HOME/.bash_history" "$HOME/.zsh_history" "$HOME/.mksh_history"; do
+      [ -n "$_h" ] && [ -r "$_h" ] || continue
+      _lc=$(grep -v '^n$\|^n \|^nibras-num\|^#' "$_h" 2>/dev/null | sed 's/^: [0-9]*:[0-9]*;//' | tail -n 1)
+      [ -n "$_lc" ] && break
+    done
+  fi
+  printf '%s' "$_lc"
+}
+cmd_keep() { # n keep [number] [-l label] [-c] [-- command]   saves the last command (or the given one) to a number
+  _n=
+  if isnum "${1:-}"; then _n=$1; shift; fi
+  _lbl=; _fl=-
+  while [ $# -gt 0 ]; do case $1 in -l|--label) _lbl=${2:-}; shift 2 ;; -c|--confirm) _fl=c; shift ;; --) shift; break ;; *) break ;; esac; done
+  if [ $# -gt 0 ]; then _c="$*"; else _c=$(lastcmd); fi
+  _c=$(clean "$_c")
+  [ -n "$_c" ] || die nolast
+  if [ -z "$_n" ]; then _n=$(( $(maxnum) + 1 )); else getn "$_n" && die taken "$_n" "$_n"; fi
+  _raw=$(clean "$_lbl"); [ -n "$_raw" ] || _raw=-
+  ustore "$_n" "$_fl" - "$_raw" "$_c"
+  msg saved "$_n"; printf '\n  %s\n' "$_c"
 }
 cmd_label() { isnum "${1:-}" || die badnum; _n=$1; shift; getn "$_n" || die none "$_n"; [ $# -gt 0 ] || die nocmd
   ustore "$_n" "$E_fl" - "$(clean "$*")" "$E_cmd"; msg saved "$_n"; printf '\n'; }
@@ -430,6 +466,9 @@ case "${1:-list}" in
   export) shift; cmd_export "$@" ;;
   import) shift; cmd_import "$@" ;;
   path) printf '%s\n' "$UF" ;;
+  keep|save) shift; cmd_keep "$@" ;;
+  why|explain) isnum "${2:-}" || die badnum; getn "$2" || die none "$2"
+    if [ -r "$HOME/bin/nibras-explain" ]; then exec sh "$HOME/bin/nibras-explain" -- "$E_cmd"; else exec nibras-explain -- "$E_cmd"; fi ;;
   --line) shift; isnum "${1:-}" || die badnum; cmd_line "$@" ;;
   run) shift; isnum "${1:-}" || die badnum
     _l=$(cmd_line "$@") || exit $?; [ -n "$_l" ] || exit 0

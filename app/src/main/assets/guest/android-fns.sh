@@ -40,3 +40,13 @@ n() {
   printf '\033[2m→ %s\033[0m\n' "$__nl"
   eval "$__nl"
 }
+
+# Offline explain and the safety guard (asks before rm -rf ~, dd to a device, git push --force …).
+explain() { sh "$NB/nibras-explain" "$@"; }
+guard() { sh "$NB/nibras-guard" "$@"; }
+rm() { case " $* " in *" -"[rR]*|*" -"[!-]*[rR]*|*" --recursive"*|*--no-preserve-root*) sh "$NB/nibras-guard" --ask rm "$@" || return 1 ;; esac; command rm "$@"; }
+dd() { case " $* " in *of=/dev/*) sh "$NB/nibras-guard" --ask dd "$@" || return 1 ;; esac; command dd "$@"; }
+chmod() { case " $* " in *" -"R*|*" -"[!-]*R*|*" --recursive"*) sh "$NB/nibras-guard" --ask chmod "$@" || return 1 ;; esac; command chmod "$@"; }
+chown() { case " $* " in *" -"R*|*" -"[!-]*R*|*" --recursive"*) sh "$NB/nibras-guard" --ask chown "$@" || return 1 ;; esac; command chown "$@"; }
+mv() { case " $* " in *" /dev/null "*) sh "$NB/nibras-guard" --ask mv "$@" || return 1 ;; esac; command mv "$@"; }
+git() { case "${1:-}" in push|reset|clean|branch) sh "$NB/nibras-guard" --ask git "$@" || return 1 ;; esac; command git "$@"; }

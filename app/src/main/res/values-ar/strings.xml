@@ -374,4 +374,8 @@ SHA-256 المنشور:
     <string name="num_bad_file">هذا ليس ملف JSON للأرقام.</string>
     <string name="num_reset_all">إعادة كل الأرقام إلى الافتراضي</string>
     <string name="num_reset_note">تبقى تغييراتك في numbers.tsv.bak.</string>
+    <string name="menu_explain_line">اشرح هذا السطر (دون اتصال)</string>
+    <string name="menu_guard">حماية الأمان</string>
+    <string name="guard_on">الحماية مفعلة: الأوامر الخطرة تسأل أولاً.</string>
+    <string name="guard_off">الحماية متوقفة. الأوامر الخطرة تعمل دون سؤال.</string>
 </resources>

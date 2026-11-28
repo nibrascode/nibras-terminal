@@ -375,4 +375,8 @@ Heç nə quraşdırılmadı.</string>
     <string name="num_bad_file">Bu, nömrə JSON faylı deyil.</string>
     <string name="num_reset_all">Bütün nömrələri ilkin hala qaytar</string>
     <string name="num_reset_note">Dəyişikliklər numbers.tsv.bak faylında qalır.</string>
+    <string name="menu_explain_line">Bu sətri izah et (oflayn)</string>
+    <string name="menu_guard">Təhlükəsizlik qoruması</string>
+    <string name="guard_on">Qoruma açıqdır: təhlükəli əmrlər əvvəlcə soruşur.</string>
+    <string name="guard_off">Qoruma söndürüldü. Təhlükəli əmrlər soruşmadan işləyir.</string>
 </resources>

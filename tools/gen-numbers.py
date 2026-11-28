@@ -146,6 +146,8 @@ n mv 100 1                               # move to number 1 (swaps if 1 is taken
 n del 100                                # delete
 n reset 5   /   n reset                  # default for one number / for everything
 n export my-numbers.json                 # save to a JSON file
+n keep                                   # keep the command you just ran as a new number
+n why 19                                 # explain what number 19 does, flag by flag
 n import my-numbers.json                 # load (add --replace to wipe the old list first)
 ```
 
@@ -175,6 +177,8 @@ n mv 100 1                               # 1-ci nömrəyə köçür (1 doludursa
 n del 100                                # sil
 n reset 5   /   n reset                  # bir nömrəni / hamısını ilkin hala qaytar
 n export my-numbers.json                 # JSON fayla saxla
+n keep                                   # indicə işlətdiyin əmri yeni nömrə kimi saxla
+n why 19                                 # 19 nömrəsinin nə etdiyini parametr-parametr izah et
 n import my-numbers.json                 # yüklə (əvvəlcə köhnə siyahını silmək üçün --replace)
 ```
 
@@ -204,6 +208,8 @@ n mv 100 1                               # 1 numaraya taşı (doluysa yer deği�
 n del 100                                # sil
 n reset 5   /   n reset                  # bir numarayı / hepsini varsayılana döndür
 n export my-numbers.json                 # JSON dosyasına kaydet
+n keep                                   # az önce çalıştırdığın komutu yeni numara yap
+n why 19                                 # 19 numaranın ne yaptığını parametreleriyle açıkla
 n import my-numbers.json                 # yükle (eski listeyi silmek için --replace)
 ```
 
@@ -233,6 +239,8 @@ n mv 100 1                               # переместить на номе�
 n del 100                                # удалить
 n reset 5   /   n reset                  # вернуть один номер / все номера по умолчанию
 n export my-numbers.json                 # сохранить в JSON-файл
+n keep                                   # сохранить только что выполненную команду под новым номером
+n why 19                                 # объяснить, что делает номер 19, по параметрам
 n import my-numbers.json                 # загрузить (--replace сначала очищает старый список)
 ```
 
@@ -262,6 +270,8 @@ n mv 100 1                               # نقل إلى الرقم 1 (يتبا�
 n del 100                                # حذف
 n reset 5   /   n reset                  # إعادة رقم واحد / الكل إلى الافتراضي
 n export my-numbers.json                 # حفظ في ملف JSON
+n keep                                   # احفظ الأمر الذي نفذته للتو برقم جديد
+n why 19                                 # اشرح ما يفعله الرقم 19 خياراً بخيار
 n import my-numbers.json                 # تحميل (--replace يمسح القائمة القديمة أولاً)
 ```
 

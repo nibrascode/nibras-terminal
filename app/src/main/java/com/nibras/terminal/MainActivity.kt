@@ -615,6 +615,8 @@ class MainActivity : Activity(), ServiceConnection, TerminalService.Ui {
             getString(R.string.menu_monitor) + if (prefs.sp.getBoolean("monitor", false)) " ✓" else "",
             getString(R.string.menu_battery_saver) + if (prefs.sp.getBoolean("batterySaver", false)) " ✓" else "",
             getString(R.string.menu_app_lock) + if (prefs.sp.getBoolean("appLock", false)) " ✓" else "",
+            "❓ " + getString(R.string.menu_explain_line),
+            "🛡 " + getString(R.string.menu_guard) + if (!guardOffFile().exists()) " ✓" else "",
         )
         AlertDialog.Builder(this).setItems(items) { _, which ->
             when (which) {
@@ -642,9 +644,19 @@ class MainActivity : Activity(), ServiceConnection, TerminalService.Ui {
                 17 -> toggleBatterySaver()
                 18 -> if (prefs.sp.getBoolean("appLock", false)) prefs.sp.edit().putBoolean("appLock", false).apply()
                     else authenticate { prefs.sp.edit().putBoolean("appLock", true).apply(); Toast.makeText(this, R.string.app_lock_on, Toast.LENGTH_SHORT).show() }
+                // Ctrl+A goes to the start of the typed line, so the whole line becomes "explain <line>" (empty line: the last command).
+                19 -> s.write("\u0001explain \r")
+                20 -> {
+                    val f = guardOffFile()
+                    runCatching { if (f.exists()) f.delete() else { f.parentFile?.mkdirs(); f.writeText("") } }
+                    Toast.makeText(this, if (f.exists()) R.string.guard_off else R.string.guard_on, Toast.LENGTH_LONG).show()
+                }
             }
         }.show()
     }
+
+    /** `guard off` writes this file in the session's home; the app menu toggles the same file. */
+    private fun guardOffFile() = java.io.File(Rootfs.homeOf(this, com.nibras.terminal.ui.HostPaths.envId(this, currentEnv())), ".nibras/guard-off")
 
     private fun copy(text: String) {
         getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("terminal", text))

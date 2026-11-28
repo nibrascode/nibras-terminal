@@ -375,4 +375,8 @@ Hiçbir şey kurulmadı.</string>
     <string name="num_bad_file">Bu bir numara JSON dosyası değil.</string>
     <string name="num_reset_all">Tüm numaraları varsayılana döndür</string>
     <string name="num_reset_note">Değişiklikleriniz numbers.tsv.bak dosyasında kalır.</string>
+    <string name="menu_explain_line">Bu satırı açıkla (çevrimdışı)</string>
+    <string name="menu_guard">Güvenlik koruması</string>
+    <string name="guard_on">Koruma açık: tehlikeli komutlar önce sorar.</string>
+    <string name="guard_off">Koruma kapalı. Tehlikeli komutlar sormadan çalışır.</string>
 </resources>

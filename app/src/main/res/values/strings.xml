@@ -381,4 +381,8 @@ Nothing was installed.</string>
     <string name="num_bad_file">This is not a numbers JSON file.</string>
     <string name="num_reset_all">Reset all numbers to default</string>
     <string name="num_reset_note">Your changes are kept in numbers.tsv.bak.</string>
+    <string name="menu_explain_line">Explain this line (offline)</string>
+    <string name="menu_guard">Safety guard</string>
+    <string name="guard_on">Safety guard is on: dangerous commands ask first.</string>
+    <string name="guard_off">Safety guard is off. Dangerous commands run without asking.</string>
 </resources>

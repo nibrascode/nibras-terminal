@@ -242,6 +242,8 @@ n mv 100 1                               # 1 numaraya taşı (doluysa yer deği�
 n del 100                                # sil
 n reset 5   /   n reset                  # bir numarayı / hepsini varsayılana döndür
 n export my-numbers.json                 # JSON dosyasına kaydet
+n keep                                   # az önce çalıştırdığın komutu yeni numara yap
+n why 19                                 # 19 numaranın ne yaptığını parametreleriyle açıkla
 n import my-numbers.json                 # yükle (eski listeyi silmek için --replace)
 ```
 

@@ -100,6 +100,9 @@ n                    # numbered commands: n 5, or just 5 (see below)
 | 🧠 | **Editor + LSP** | syntax highlight, completion, diagnostics, hover, go-to-definition · `install lsp-python`, `lsp-java`, `lsp-kotlin`, `lsp-xml`, `lsp-ts`, `lsp-c` … |
 | 📱 | **APK studio** | `nibras-apk new/wizard/build/run/sign`, decompile/rebuild, smali, split/APKS install, visual **resource editor** (`nibras-apk res`), `test`, `lint`, `analyze`, `assets`, `perms`, `db`, `crash` |
 | 🔢 | **Numbered commands** (1.1.0) | `n` shows the list, `n 5` or just `5` runs number 5. 58 ready numbers, change/add/delete/move/reset any of them, export/import JSON, **123** button in the app · [full table](#-numbered-commands-n-5) |
+| 📖 | **Offline explain** (1.1.0) | `explain tar -xzf a.tgz` explains the command and every flag with no internet: 89 commands, pipes, `&&`, `xargs`/`sudo`, git subcommands, in 5 languages (en, az, tr, ru, ar). `explain` alone explains your last command, `explain 13` a numbered one. Menu → **Explain this line** · [more](#-offline-explain-and-safety-guard) |
+| 🛡️ | **Safety guard** (1.1.0) | `rm -rf ~`, `dd of=/dev/…`, `mkfs`, `chmod -R /`, `git push --force`, `git reset --hard` and others stop and ask you to type **yes** first. Normal commands are not touched. `guard off` / `guard on`, or Menu → **Safety guard** |
+| 🔢 | **`n keep` / `n why`** (1.1.0) | `n keep` saves the command you just ran as a new number, `n why 5` explains a number flag by flag |
 | 🆕 | **1.0.0** | First store package (versionCode 10008, above the earlier GitHub 1.0.7). Location, microphone and Wi-Fi are declared optional, so phones without those sensors still see the app. The project screen can search. Storage settings are opened only after you agree. |
 | 🆕 | **1.0.7** | Project screen: `nibras-apk studio`. New activity, class and layout. `dep` adds a library. Run uses this phone, not an emulator. Layout preview is on the project screen. |
 | 🗂️ | **File manager** | `files`, archives, sharing, phone storage via `nibras-setup-storage` |
@@ -137,6 +140,8 @@ n mv 100 1                               # move to number 1 (swaps if 1 is taken
 n del 100                                # delete
 n reset 5   /   n reset                  # default for one number / for everything
 n export my-numbers.json                 # save to a JSON file
+n keep                                   # keep the command you just ran as a new number
+n why 19                                 # explain what number 19 does, flag by flag
 n import my-numbers.json                 # load (add --replace to wipe the old list first)
 ```
 
@@ -245,6 +250,22 @@ In the app: drawer → **123** opens the same list. Tap a number to run it, long
 | **58** | `exit` | Close this session ⚠️ |
 
 <!-- NUMBERS:END -->
+
+## 📖 Offline explain and safety guard
+
+```sh
+explain tar -xzf backup.tgz -C out   # what the command and each flag do, offline
+explain 'find . -name "*.py" | xargs grep -rn TODO'   # pipes: every part is explained
+explain                              # explain the last command you ran
+explain 13                           # explain numbered command 13
+explain --online jq                  # tldr page from the internet (old behaviour)
+guard status | guard off | guard on  # safety guard
+```
+
+- `explain` works without internet for 89 common commands (files, text, archives, network, processes, git and Nibras tools). Summaries are in English, Azerbaijani, Turkish, Russian and Arabic. Flag meanings are in English. For a command it does not know, it falls back to the online page.
+- If the command is dangerous, `explain` says why.
+- The safety guard asks you to type `yes` (or `bəli`, `evet`, `да`, `نعم`) before: `rm -r` on `/`, system folders, home or phone storage; `--no-preserve-root`; `dd` to a device; `mkfs`; `chmod/chown -R` on system folders; `mv` to `/dev/null`; `git push --force` (not `--force-with-lease`); `git reset --hard`; `git clean -fd`/`-fx`; `git branch -D`. It runs only in interactive shells, so scripts are never blocked.
+
 
 ## 🎨 Colors in one line
 

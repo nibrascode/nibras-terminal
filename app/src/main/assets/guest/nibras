@@ -8,6 +8,7 @@ case "${1:-menu}" in
   edit) shift; exec nibras-api edit "$@" ;;
   files|fm) shift; exec nibras-api files "$@" ;;
   num|n|numbers) shift; exec nibras-num "$@" ;;
+  guard) shift; exec nibras-guard "$@" ;;
   desktop) shift; exec nibras-desktop "$@" ;;
   adb) shift; exec nibras-adb "$@" ;;
   apk) shift; exec nibras-apk "$@" ;;
