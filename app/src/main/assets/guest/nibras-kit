@@ -961,7 +961,14 @@ cmd_ask() {
 }
 cmd_recipes() { printf '%s\n' "$RECIPES" | awk -F'|' '{print "  " $NF}' | awk '!s[$0]++'; }
 cmd_explain() {
-  [ $# -gt 0 ] || { echo "explain <command>   (tldr pages: en/tr/ru…)"; return; }
+  # Offline first (nibras-explain: every flag, 5 languages, no internet). --online uses the tldr pages.
+  if [ "${1:-}" != --online ] && command -v nibras-explain >/dev/null 2>&1; then
+    nibras-explain "$@"; r=$?; [ $r -ne 2 ] && return $r
+    [ $# -gt 0 ] || return 0
+    case "$*" in *' '*) return 0 ;; esac   # a whole line with an unknown command: the offline answer is enough
+  fi
+  [ "${1:-}" = --online ] && shift
+  [ $# -gt 0 ] || { echo "explain <command>   ·   explain --online <command> (tldr pages)"; return; }
   c=$1
   if ! has tldr; then need python3 pip3; pip3 install -q tldr --break-system-packages 2>/dev/null || pip3 install -q tldr; fi
   lang=$L; [ "$lang" = az ] && lang=tr

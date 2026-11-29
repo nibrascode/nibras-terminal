@@ -6,8 +6,8 @@ plugins {
 
 val androidSdk = (findProperty("sdk") as String?)?.toIntOrNull() ?: 35
 // Fixed release version. Never bump automatically: Mahir decides when the version changes.
-val nibrasVersionName = "1.0.0"
-val androidVersion = 10008 // store versionName 1.0.0; versionCode 10008 stays above 1.0.7 (10007)
+val nibrasVersionName = "1.1.0"
+val androidVersion = 10009 // store versionName 1.1.0; versionCode 10009 (1.0.0 store build was 10008, above 1.0.7 = 10007)
 
 android {
     namespace = "com.nibras.terminal"
@@ -113,6 +113,7 @@ dependencies {
     implementation("com.github.termux.termux-app:terminal-emulator:v0.118.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }
 
 // Script store: catalog/scripts (index + scripts with sha256) is bundled as assets/scripts for offline browsing.

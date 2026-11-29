@@ -1,0 +1,107 @@
+#!/bin/sh
+# nibras-explain: offline explanation of a command line, flag by flag, in your language (no internet).
+#   explain tar -xzf a.tgz -C out     ·  explain 'find . -name "*.py" | xargs grep TODO'
+#   explain 5          (numbered command 5)   ·   explain   (the last command you ran)
+# Exit 2 = no offline page (nibras-kit explain then tries the online tldr pages).
+TAB='	'
+HOME=${HOME:-/root}
+D=${NIBRAS_EXPLAIN_DIR:-}
+if [ -z "$D" ]; then for _d in /usr/local/share/nibras "$HOME/.nibras"; do [ -r "$_d/explain.tsv" ] && D=$_d && break; done; fi
+MAIN=$D/explain.tsv; FLAGS=$D/explain-flags.tsv
+L=${NIBRAS_LANG:-}
+[ -n "$L" ] || L=$(cat /etc/nibras/lang 2>/dev/null || cat "$HOME/.nibras/lang" 2>/dev/null || echo en)
+case "$L" in az|tr|ru|ar) ;; *) L=en ;; esac
+if [ -t 1 ]; then B=$(printf '\033[1;33m'); G=$(printf '\033[1;32m'); M=$(printf '\033[2m'); RD=$(printf '\033[1;31m'); R=$(printf '\033[0m'); else B=; G=; M=; RD=; R=; fi
+# Android shell: app files cannot be exec()ed, run them through sh
+tool() { _t=$1; shift; if [ -r "$HOME/bin/$_t" ]; then sh "$HOME/bin/$_t" "$@"; else "$_t" "$@"; fi; }
+say() { case $L in az) printf '%s' "$2" ;; tr) printf '%s' "$3" ;; ru) printf '%s' "$4" ;; ar) printf '%s' "$5" ;; *) printf '%s' "$1" ;; esac; }
+
+[ -r "$MAIN" ] || { echo "explain: offline pages are missing ($MAIN)" >&2; exit 2; }
+
+if [ "${1:-}" = -- ]; then shift; fi
+line="$*"
+if [ -z "$line" ]; then
+  line=$(cat "$HOME/.nibras/last-cmd" 2>/dev/null)
+  [ -n "$line" ] || line=$(grep -v '^explain' "${HISTFILE:-$HOME/.ash_history}" 2>/dev/null | tail -n 1)
+  [ -n "$line" ] && [ "$line" != "[hidden]" ] || { echo "explain <command>   ·   explain 5   ·   explain 'cmd | cmd'"; exit 0; }
+fi
+# a number: explain that numbered command
+case $line in
+  *[!0-9]*|'') ;;
+  *) c=$(tool nibras-num show "$line" 2>/dev/null | sed -n '2s/^ *//p')
+     [ -n "$c" ] || { tool nibras-num show "$line"; exit 1; }
+     printf '%s%s%s → %s\n' "$B" "n $line" "$R" "$c"; line=$c ;;
+esac
+
+lookup_main() { # key → sets S (summary) X (examples); 0 found
+  while IFS=$TAB read -r k en az tr ru ar ex; do
+    [ "$k" = "$1" ] || continue
+    case $L in az) S=$az ;; tr) S=$tr ;; ru) S=$ru ;; ar) S=$ar ;; *) S=$en ;; esac
+    X=$ex; return 0
+  done < "$MAIN"
+  return 1
+}
+lookup_flag() { # cmd flag → prints meaning
+  while IFS=$TAB read -r k f m; do [ "$k" = "$1" ] && [ "$f" = "$2" ] && { printf '%s' "$m"; return 0; }; done < "$FLAGS"
+  return 1
+}
+flagline() { printf '    %s%-14s%s %s\n' "$G" "$1" "$R" "$2"; }
+
+found=0; unknown=
+set -f
+printf '%s\n' "$line" | sed -e 's/&&/;/g' -e 's/||/;/g' -e 's/|/;/g' | tr ';' '\n' > "${TMPDIR:-/tmp}/ne.$$"
+seg() {
+  while [ $# -gt 0 ]; do case $1 in [A-Za-z_]*=*) shift ;; *) break ;; esac; done
+  [ $# -gt 0 ] || return 0
+  cmd=${1##*/}; key=$cmd; shift
+  # two-word commands (git commit …) when there is a page for them
+  if [ $# -gt 0 ] && lookup_main "$cmd $1"; then key="$cmd $1"; shift
+  elif lookup_main "$cmd"; then :
+  else unknown="$unknown $cmd"; printf '%s▶ %s%s  %s\n' "$B" "$cmd" "$R" "$(say '(no offline page)' '(oflayn səhifə yoxdur)' '(çevrimdışı sayfa yok)' '(нет офлайн-страницы)' '(لا توجد صفحة دون اتصال)')"; return 0
+  fi
+  found=1
+  printf '%s▶ %s%s  %s\n' "$B" "$key" "$R" "$S"
+  # wrappers: the rest is another command (xargs grep …, sudo apt …, nohup python3 …)
+  case $key in xargs|sudo|nohup|time|exec|env|watch|command)
+    while [ $# -gt 0 ]; do case $1 in -*) flagline "$1" "$(lookup_flag "$key" "$1" || echo "?")"; shift ;; *) break ;; esac; done
+    [ $# -gt 0 ] && { seg "$@"; return 0; } ;;
+  esac
+  args=
+  for a in "$@"; do
+    case $a in
+      --*=*) f=${a%%=*}; m=$(lookup_flag "$key" "$f") && flagline "$a" "$m" || flagline "$a" "?" ;;
+      --*) m=$(lookup_flag "$key" "$a") && flagline "$a" "$m" || flagline "$a" "$(say "see: $cmd --help" "bax: $cmd --help" "bkz: $cmd --help" "см.: $cmd --help" "انظر: $cmd --help")" ;;
+      [a-z]*=*) f=${a%%=*}=; if m=$(lookup_flag "$key" "$f"); then flagline "$a" "$m"; else args="$args $a"; fi ;;
+      -?*)
+        if m=$(lookup_flag "$key" "$a"); then flagline "$a" "$m"
+        else
+          # combined short flags: -xzf → -x -z -f
+          rest=${a#-}; ok=1; out=
+          while [ -n "$rest" ]; do
+            ch=$(printf '%s' "$rest" | cut -c1); rest=${rest#?}
+            if m=$(lookup_flag "$key" "-$ch"); then out="$out
+$(flagline "-$ch" "$m")"; else ok=0; break; fi
+          done
+          if [ $ok = 1 ] && [ -n "$out" ]; then printf '%s\n' "$out" | sed '/^$/d'
+          else flagline "$a" "$(say "see: $cmd --help" "bax: $cmd --help" "bkz: $cmd --help" "см.: $cmd --help" "انظر: $cmd --help")"; fi
+        fi ;;
+      *) if m=$(lookup_flag "$key" "$a"); then flagline "$a" "$m"; else args="$args $a"; fi ;;
+    esac
+  done
+  [ -n "$args" ] && printf '    %s%s:%s%s\n' "$M" "$(say 'arguments' 'arqumentlər' 'argümanlar' 'аргументы' 'الوسائط')" "$args" "$R"
+  if [ $# -eq 0 ] && [ -n "$X" ]; then
+    printf '    %s%s:%s\n' "$M" "$(say 'examples' 'nümunələr' 'örnekler' 'примеры' 'أمثلة')" "$R"
+    printf '%s\n' "$X" | sed 's/ ;; /\n/g' | while IFS= read -r e; do printf '      %s\n' "$e"; done
+  fi
+}
+while IFS= read -r line_seg; do
+  # shellcheck disable=SC2086
+  set -- $line_seg
+  seg "$@"
+done < "${TMPDIR:-/tmp}/ne.$$"
+rm -f "${TMPDIR:-/tmp}/ne.$$"
+set +f
+# danger note (same rules as guard)
+if w=$(tool nibras-guard --line "$line" 2>/dev/null); then printf '%s⚠ %s%s\n' "$RD" "${w#*"$TAB"}" "$R"; fi
+[ $found = 1 ] && exit 0
+exit 2

@@ -39,6 +39,15 @@ jobs:
       kind: ${{ steps.d.outputs.kind }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Shell tools tests (numbers, offline explain, safety guard) and docs in sync
+        run: |
+          set -euo pipefail
+          python3 tools/gen-numbers.py --check
+          python3 tools/gen-explain.py --check
+          sh tests/numbers-test.sh dash
+          sh tests/numbers-test.sh bash
+          sh tests/explain-guard-test.sh dash
+          sh tests/explain-guard-test.sh bash
       - id: d
         env:
           GH_TOKEN: ${{ github.token }}

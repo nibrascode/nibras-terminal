@@ -6,7 +6,7 @@
     <string name="boot_failed">Setup failed: %s. Opening the Android shell.</string>
     <string name="disk_low">Free space is under 50 MB.</string>
     <string name="motd">\u001b[1;33mNibras Terminal\u001b[0m · %1$s · %2$s\n\nPackages:  install &lt;pack&gt;  (video, download, pdf, apk, python…)  ·  pkg install &lt;name&gt;\nMenu:      nibras  ·  Store in the left drawer\nDo things: video merge a.mp4 b.mp4 · download &lt;url&gt; · pdf merge · image resize · ocr\nHelp:      ask \"how do I …\"  ·  explain &lt;command&gt;  ·  learn  ·  nibras-help\nPhone:     nibras-clipboard-get, nibras-battery-status, nibras-toast …  ·  storage: nibras-setup-storage\nDemo:      pkg install nibras-show -y &amp;&amp; nibras-show\nLanguage:  lang\n</string>
-    <string name="shell_help" formatted="false">Nibras Terminal commands\n\n  install [pack]                  packs: video audio image pdf download web git python node dev apk\n                                  backup net ocr share webterm desktop llm quran prayer games learn …\n  nibras                          menu of all tools (AZ/TR/EN/RU)\n  video · audio · image · pdf     merge, cut, convert, compress (ffmpeg, ImageMagick, qpdf)\n  download &lt;url&gt;                  videos/music (yt-dlp), files (aria2)\n  web · share · webterm · qr      web server, WebDAV/FTP/DLNA, terminal in PC browser, QR codes\n  ask · explain · fix · recipes   find the right command, explain one, fix typos\n  trash · snapshot · backup       safe delete, save/restore the whole environment, backups\n  notes · vault · clip · record   Markdown notes, encrypted vault, clipboard history, session recording\n  cron · plugin · hs · sysinfo    scheduled jobs, your own commands, history search, system info\n  llm · quran · prayer · games · learn\n  pkg install|remove|search|update|upgrade &lt;pkg&gt;\n  pkg install nibras-show -y &amp;&amp; nibras-show   colorful Nibras demo (offline)\n  nibras-shell bash|zsh|fish      login shell  ·  nibras-sshd [port]  SSH server (8022)\n  nibras-desktop · nibras-adb · nibras-rish · nibras-apk\n  nibras-edit &lt;file&gt; · nibras-files · nibras-hosts · nibras-dialog · nibras-job-scheduler\n  nibras-* phone API: clipboard, toast, notification, battery, torch, camera-photo, location,\n                      sensor, volume, wallpaper, wifi-scaninfo, sms, speech-to-text …\n  ~/.shortcuts/ widget scripts · ~/.nibras/boot/ boot scripts · ~/.nibras/plugins/ your commands\n\nKeys: Volume-Down = Ctrl · Volume-Up + W/A/S/D = arrows, E = Esc, T = Tab, Q = extra keys\nKeyboard: Ctrl+Alt+C new session · Ctrl+Alt+N/P next/prev · Ctrl+Alt+V paste · Ctrl+Alt +/- font</string>
+    <string name="shell_help" formatted="false">Nibras Terminal commands\n\n  install [pack]                  packs: video audio image pdf download web git python node dev apk\n                                  backup net ocr share webterm desktop llm quran prayer games learn …\n  nibras                          menu of all tools (AZ/TR/EN/RU)\n  n · n 5 · 5                    numbered commands: n shows 1-58, n 5 or 5 runs one, n help changes them\n  video · audio · image · pdf     merge, cut, convert, compress (ffmpeg, ImageMagick, qpdf)\n  download &lt;url&gt;                  videos/music (yt-dlp), files (aria2)\n  web · share · webterm · qr      web server, WebDAV/FTP/DLNA, terminal in PC browser, QR codes\n  ask · explain · fix · recipes   find the right command, explain one, fix typos\n  trash · snapshot · backup       safe delete, save/restore the whole environment, backups\n  notes · vault · clip · record   Markdown notes, encrypted vault, clipboard history, session recording\n  cron · plugin · hs · sysinfo    scheduled jobs, your own commands, history search, system info\n  llm · quran · prayer · games · learn\n  pkg install|remove|search|update|upgrade &lt;pkg&gt;\n  pkg install nibras-show -y &amp;&amp; nibras-show   colorful Nibras demo (offline)\n  nibras-shell bash|zsh|fish      login shell  ·  nibras-sshd [port]  SSH server (8022)\n  nibras-desktop · nibras-adb · nibras-rish · nibras-apk\n  nibras-edit &lt;file&gt; · nibras-files · nibras-hosts · nibras-dialog · nibras-job-scheduler\n  nibras-* phone API: clipboard, toast, notification, battery, torch, camera-photo, location,\n                      sensor, volume, wallpaper, wifi-scaninfo, sms, speech-to-text …\n  ~/.shortcuts/ widget scripts · ~/.nibras/boot/ boot scripts · ~/.nibras/plugins/ your commands\n\nKeys: Volume-Down = Ctrl · Volume-Up + W/A/S/D = arrows, E = Esc, T = Tab, Q = extra keys\nKeyboard: Ctrl+Alt+C new session · Ctrl+Alt+N/P next/prev · Ctrl+Alt+V paste · Ctrl+Alt +/- font</string>
     <string name="drawer_sessions">Sessions</string>
     <string name="new_session">New session</string>
     <string name="new_session_in">New session in…</string>
@@ -350,4 +350,39 @@ Nothing was installed.</string>
     <string name="remote_code_short">Code %1$s</string>
     <string name="remote_enter_code">Type the code shown on the phone.</string>
     <string name="remote_bad_code">Wrong code. Run remote again on the phone if this keeps failing.</string>
+    <!-- Numbered commands (n 5) -->
+    <string name="tool_numbers">Numbered commands</string>
+    <string name="num_title">Numbered commands</string>
+    <string name="num_hint">Tap a number to run it in the terminal. Long press to change, move or delete. Same list as the n command.</string>
+    <string name="num_search">Search (name, command or number)</string>
+    <string name="num_add">Add</string>
+    <string name="num_more">More</string>
+    <string name="num_run">Run</string>
+    <string name="num_edit">Change</string>
+    <string name="num_move">Move to another number</string>
+    <string name="num_move_note">If the number is used, the two commands swap places.</string>
+    <string name="num_copy_cmd">Copy the command</string>
+    <string name="num_reset_one">Back to the default</string>
+    <string name="num_delete">Delete</string>
+    <string name="num_number">Number (1–9999)</string>
+    <string name="num_label">Name</string>
+    <string name="num_command">Command  ({?} asks a question)</string>
+    <string name="num_confirm">Ask before running</string>
+    <string name="num_placeholder_hint">Example: pkg install {?}  asks which package. {?Text|default} sets the question and the default answer.</string>
+    <string name="num_bad_number">Use a number from 1 to 9999.</string>
+    <string name="num_need_command">Write a command.</string>
+    <string name="num_taken">Number %1$d is already used. Use Move to swap, or pick a free number.</string>
+    <string name="num_export">Export as JSON file…</string>
+    <string name="num_export_copy">Copy JSON</string>
+    <string name="num_import">Import JSON file…</string>
+    <string name="num_import_clip">Import JSON from clipboard</string>
+    <string name="num_merge">Add to my list</string>
+    <string name="num_replace">Replace my changes</string>
+    <string name="num_bad_file">This is not a numbers JSON file.</string>
+    <string name="num_reset_all">Reset all numbers to default</string>
+    <string name="num_reset_note">Your changes are kept in numbers.tsv.bak.</string>
+    <string name="menu_explain_line">Explain this line (offline)</string>
+    <string name="menu_guard">Safety guard</string>
+    <string name="guard_on">Safety guard is on: dangerous commands ask first.</string>
+    <string name="guard_off">Safety guard is off. Dangerous commands run without asking.</string>
 </resources>

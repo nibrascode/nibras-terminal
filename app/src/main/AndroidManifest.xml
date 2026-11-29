@@ -247,6 +247,7 @@
         </receiver>
         <receiver android:name=".RemoteStopReceiver" android:exported="false" />
         <activity android:name=".ScriptsActivity" android:exported="false" android:theme="@style/Theme.NibrasTerminal" />
+        <activity android:name=".NumbersActivity" android:exported="false" android:theme="@style/Theme.NibrasTerminal" android:windowSoftInputMode="adjustResize" />
 
         <service
             android:name=".ShortcutsWidgetService"

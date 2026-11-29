@@ -4,7 +4,7 @@
     <string name="boot_extracting_n">Установка %1$s… файлов: %2$d</string>
     <string name="boot_failed">Ошибка установки: %s. Открывается оболочка Android.</string>
     <string name="motd">\u001b[1;33mNibras Terminal\u001b[0m · %1$s · %2$s\n\nПакеты:    install &lt;пакет&gt;  (video, download, pdf, apk, python…)  ·  pkg install &lt;имя&gt;\nМеню:      nibras  ·  Магазин в левом меню\nДела:      video merge a.mp4 b.mp4 · download &lt;url&gt; · pdf merge · image resize · ocr\nПомощь:    ask \"как …\"  ·  explain &lt;команда&gt;  ·  learn  ·  nibras-help\nТелефон:   nibras-clipboard-get, nibras-battery-status, nibras-toast …  ·  память: nibras-setup-storage\nDemo:      pkg install nibras-show -y &amp;&amp; nibras-show\nЯзык:      lang\n</string>
-    <string name="shell_help" formatted="false">Команды Nibras Terminal\n\n  install [пакет]                 пакеты: video audio image pdf download web git python node dev apk\n                                  backup net ocr share webterm desktop llm quran prayer games learn …\n  nibras                          меню всех инструментов\n  video · audio · image · pdf     склеить, обрезать, конвертировать, сжать\n  download &lt;url&gt;                  видео/музыка (yt-dlp), файлы (aria2)\n  web · share · webterm · qr      веб-сервер, WebDAV/FTP/DLNA, терминал в браузере ПК, QR\n  ask · explain · fix · recipes   найти команду, объяснить, исправить опечатку\n  trash · snapshot · backup       корзина, снимок окружения, резервные копии\n  notes · vault · clip · record   заметки, шифрованное хранилище, буфер, запись сессии\n  cron · plugin · hs · sysinfo    задания по времени, свои команды, поиск в истории, система\n  llm · quran · prayer · games · learn\n  pkg install|remove|search|update|upgrade &lt;пакет&gt;\n  pkg install nibras-show -y &amp;&amp; nibras-show   colorful Nibras demo (offline)\n  nibras-shell bash|zsh|fish  ·  nibras-sshd [port] (8022)\n  nibras-desktop · nibras-adb · nibras-rish · nibras-apk\n  nibras-edit &lt;файл&gt; · nibras-files · nibras-hosts · nibras-dialog · nibras-job-scheduler\n  nibras-* телефон: буфер, уведомления, батарея, фонарик, камера, местоположение, датчики …\n  ~/.shortcuts/ виджет · ~/.nibras/boot/ при загрузке · ~/.nibras/plugins/ свои команды\n\nКлавиши: Громкость− = Ctrl · Громкость+ + W/A/S/D = стрелки, E = Esc, T = Tab, Q = доп. клавиши\nКлавиатура: Ctrl+Alt+C новая сессия · Ctrl+Alt+N/P след./пред. · Ctrl+Alt+V вставить</string>
+    <string name="shell_help" formatted="false">Команды Nibras Terminal\n\n  install [пакет]                 пакеты: video audio image pdf download web git python node dev apk\n                                  backup net ocr share webterm desktop llm quran prayer games learn …\n  nibras                          меню всех инструментов\n  n · n 5 · 5                    нумерованные команды: n список, n 5 или 5 запускает, n help меняет\n  video · audio · image · pdf     склеить, обрезать, конвертировать, сжать\n  download &lt;url&gt;                  видео/музыка (yt-dlp), файлы (aria2)\n  web · share · webterm · qr      веб-сервер, WebDAV/FTP/DLNA, терминал в браузере ПК, QR\n  ask · explain · fix · recipes   найти команду, объяснить, исправить опечатку\n  trash · snapshot · backup       корзина, снимок окружения, резервные копии\n  notes · vault · clip · record   заметки, шифрованное хранилище, буфер, запись сессии\n  cron · plugin · hs · sysinfo    задания по времени, свои команды, поиск в истории, система\n  llm · quran · prayer · games · learn\n  pkg install|remove|search|update|upgrade &lt;пакет&gt;\n  pkg install nibras-show -y &amp;&amp; nibras-show   colorful Nibras demo (offline)\n  nibras-shell bash|zsh|fish  ·  nibras-sshd [port] (8022)\n  nibras-desktop · nibras-adb · nibras-rish · nibras-apk\n  nibras-edit &lt;файл&gt; · nibras-files · nibras-hosts · nibras-dialog · nibras-job-scheduler\n  nibras-* телефон: буфер, уведомления, батарея, фонарик, камера, местоположение, датчики …\n  ~/.shortcuts/ виджет · ~/.nibras/boot/ при загрузке · ~/.nibras/plugins/ свои команды\n\nКлавиши: Громкость− = Ctrl · Громкость+ + W/A/S/D = стрелки, E = Esc, T = Tab, Q = доп. клавиши\nКлавиатура: Ctrl+Alt+C новая сессия · Ctrl+Alt+N/P след./пред. · Ctrl+Alt+V вставить</string>
     <string name="drawer_sessions">Сессии</string>
     <string name="new_session">Новая сессия</string>
     <string name="new_session_in">Новая сессия в…</string>
@@ -344,4 +344,39 @@
     <string name="remote_code_short">Код %1$s</string>
     <string name="remote_enter_code">Введите код, показанный на телефоне.</string>
     <string name="remote_bad_code">Неверный код. Если повторяется, снова выполните remote на телефоне.</string>
+    <!-- Numbered commands (n 5) -->
+    <string name="tool_numbers">Нумерованные команды</string>
+    <string name="num_title">Нумерованные команды</string>
+    <string name="num_hint">Нажмите на номер, и команда выполнится в терминале. Долгое нажатие: изменить, переместить или удалить. Список тот же, что у команды n.</string>
+    <string name="num_search">Поиск (название, команда или номер)</string>
+    <string name="num_add">Добавить</string>
+    <string name="num_more">Ещё</string>
+    <string name="num_run">Выполнить</string>
+    <string name="num_edit">Изменить</string>
+    <string name="num_move">Переместить на другой номер</string>
+    <string name="num_move_note">Если номер занят, две команды поменяются местами.</string>
+    <string name="num_copy_cmd">Скопировать команду</string>
+    <string name="num_reset_one">Вернуть по умолчанию</string>
+    <string name="num_delete">Удалить</string>
+    <string name="num_number">Номер (1–9999)</string>
+    <string name="num_label">Название</string>
+    <string name="num_command">Команда  ({?} задаёт вопрос)</string>
+    <string name="num_confirm">Спрашивать перед запуском</string>
+    <string name="num_placeholder_hint">Пример: pkg install {?}  спросит, какой пакет. {?Текст|по умолчанию} задаёт вопрос и ответ по умолчанию.</string>
+    <string name="num_bad_number">Укажите номер от 1 до 9999.</string>
+    <string name="num_need_command">Напишите команду.</string>
+    <string name="num_taken">Номер %1$d уже занят. Выберите «Переместить», чтобы поменять местами, или свободный номер.</string>
+    <string name="num_export">Сохранить как файл JSON…</string>
+    <string name="num_export_copy">Скопировать JSON</string>
+    <string name="num_import">Загрузить файл JSON…</string>
+    <string name="num_import_clip">Загрузить JSON из буфера</string>
+    <string name="num_merge">Добавить к моему списку</string>
+    <string name="num_replace">Заменить мои изменения</string>
+    <string name="num_bad_file">Это не JSON-файл номеров.</string>
+    <string name="num_reset_all">Сбросить все номера по умолчанию</string>
+    <string name="num_reset_note">Ваши изменения сохранятся в numbers.tsv.bak.</string>
+    <string name="menu_explain_line">Объяснить эту строку (офлайн)</string>
+    <string name="menu_guard">Защита от опасных команд</string>
+    <string name="guard_on">Защита включена: опасные команды сначала спрашивают.</string>
+    <string name="guard_off">Защита выключена. Опасные команды выполняются без вопроса.</string>
 </resources>

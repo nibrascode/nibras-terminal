@@ -7,6 +7,8 @@ case "${1:-menu}" in
   hosts|ssh) shift; [ $# -gt 0 ] && exec nibras-need ssh && exec ssh "$@"; exec nibras-api hosts ;;
   edit) shift; exec nibras-api edit "$@" ;;
   files|fm) shift; exec nibras-api files "$@" ;;
+  num|n|numbers) shift; exec nibras-num "$@" ;;
+  guard) shift; exec nibras-guard "$@" ;;
   desktop) shift; exec nibras-desktop "$@" ;;
   adb) shift; exec nibras-adb "$@" ;;
   apk) shift; exec nibras-apk "$@" ;;

@@ -72,6 +72,7 @@ class MainActivity : Activity(), ServiceConnection, TerminalService.Ui {
     companion object {
         const val EXTRA_ENV = "env"
         const val EXTRA_COMMAND = "command"
+        const val EXTRA_NUMBER = "nibras_num"
         const val EXTRA_TITLE = "title"
         const val EXTRA_BACKGROUND = "background"
         const val ACTION_NEW_SESSION = "com.nibras.terminal.NEW_SESSION"
@@ -350,6 +351,9 @@ class MainActivity : Activity(), ServiceConnection, TerminalService.Ui {
         tools4.addView(button("🎬 " + getString(R.string.tools_media)) { drawer.closeDrawers(); startActivity(Intent(this, MediaActivity::class.java)) }, LinearLayout.LayoutParams(lp))
         tools4.addView(button("🔌 USB") { drawer.closeDrawers(); Launcher.run(this, null, "nibras-usb -l; echo; nibras-usb serial", "USB", keepShell = true) }, LinearLayout.LayoutParams(lp))
         tools4.addView(button("📶 NFC") { drawer.closeDrawers(); Launcher.run(this, null, "nibras-nfc -r short", "NFC", keepShell = true) }, LinearLayout.LayoutParams(lp))
+        val toolsNum = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        toolsNum.addView(button("123  " + getString(R.string.tool_numbers)) { drawer.closeDrawers(); startActivity(Intent(this, NumbersActivity::class.java).putExtra("env", currentEnv())) }, LinearLayout.LayoutParams(lp))
+        panel.addView(toolsNum)
         panel.addView(tools1)
         panel.addView(tools2)
         panel.addView(tools3)
@@ -455,6 +459,7 @@ class MainActivity : Activity(), ServiceConnection, TerminalService.Ui {
             when (what) {
                 "store" -> startActivity(Intent(this, StoreActivity::class.java))
                 "scripts" -> startActivity(Intent(this, ScriptsActivity::class.java))
+                "numbers" -> startActivity(Intent(this, NumbersActivity::class.java).putExtra("env", currentEnv()))
                 "hosts" -> startActivity(Intent(this, HostsActivity::class.java))
                 "files" -> FilesActivity.open(this, currentEnv(), null)
                 "editor" -> EditorActivity.open(this, Rootfs.ANDROID, java.io.File(filesDir, "snippets.txt").absolutePath)
@@ -465,6 +470,13 @@ class MainActivity : Activity(), ServiceConnection, TerminalService.Ui {
                 "monitor" -> { prefs.sp.edit().putBoolean("monitor", true).apply(); startMonitor() }
             }
             if (what == "files" || what == "hosts") intent.action = null
+        }
+        // Numbered commands: the 123 screen asks this session to run `n <number>` (the shell asks its own questions).
+        val number = intent.getIntExtra(EXTRA_NUMBER, 0)
+        if (number > 0) {
+            intent.removeExtra(EXTRA_NUMBER)
+            currentSession()?.write("n $number\r")
+            return false
         }
         val command = intent.getStringArrayExtra(EXTRA_COMMAND)
         if (command != null) {
@@ -603,6 +615,8 @@ class MainActivity : Activity(), ServiceConnection, TerminalService.Ui {
             getString(R.string.menu_monitor) + if (prefs.sp.getBoolean("monitor", false)) " ✓" else "",
             getString(R.string.menu_battery_saver) + if (prefs.sp.getBoolean("batterySaver", false)) " ✓" else "",
             getString(R.string.menu_app_lock) + if (prefs.sp.getBoolean("appLock", false)) " ✓" else "",
+            "❓ " + getString(R.string.menu_explain_line),
+            "🛡 " + getString(R.string.menu_guard) + if (!guardOffFile().exists()) " ✓" else "",
         )
         AlertDialog.Builder(this).setItems(items) { _, which ->
             when (which) {
@@ -630,9 +644,19 @@ class MainActivity : Activity(), ServiceConnection, TerminalService.Ui {
                 17 -> toggleBatterySaver()
                 18 -> if (prefs.sp.getBoolean("appLock", false)) prefs.sp.edit().putBoolean("appLock", false).apply()
                     else authenticate { prefs.sp.edit().putBoolean("appLock", true).apply(); Toast.makeText(this, R.string.app_lock_on, Toast.LENGTH_SHORT).show() }
+                // Ctrl+A goes to the start of the typed line, so the whole line becomes "explain <line>" (empty line: the last command).
+                19 -> s.write("\u0001explain \r")
+                20 -> {
+                    val f = guardOffFile()
+                    runCatching { if (f.exists()) f.delete() else { f.parentFile?.mkdirs(); f.writeText("") } }
+                    Toast.makeText(this, if (f.exists()) R.string.guard_off else R.string.guard_on, Toast.LENGTH_LONG).show()
+                }
             }
         }.show()
     }
+
+    /** `guard off` writes this file in the session's home; the app menu toggles the same file. */
+    private fun guardOffFile() = java.io.File(Rootfs.homeOf(this, com.nibras.terminal.ui.HostPaths.envId(this, currentEnv())), ".nibras/guard-off")
 
     private fun copy(text: String) {
         getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("terminal", text))
