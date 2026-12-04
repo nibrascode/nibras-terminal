@@ -3,6 +3,8 @@
 </p>
 
 <h1 align="center">Nibras Terminal</h1>
+<p align="center">Website: <a href="https://nibrascode.com/apps/nibras-terminal">https://nibrascode.com/apps/nibras-terminal</a></p>
+
 
 <p align="center"><b>A full Linux terminal for Android, in 19 languages.</b><br>
 Alpine Linux out of the box · Debian, Ubuntu, Arch, Fedora, Kali on demand · code editor with LSP · APK studio · SSH · media tools</p>
